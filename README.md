@@ -1,61 +1,70 @@
 # claude-pushups
 
-Claude Code works, you do push ups. The number is priced in the output tokens it
-just burned, it shows up live in your status line, and it insults you about it.
+Claude Code does your job. You do push ups. That's the deal.
+
+It counts the tokens it just burned doing your work, converts them into reps you
+owe, and puts the number in your status line where you can't ignore it. Then it
+insults you until you do them.
 
 ```
 [Opus 5] 📁 my-project | 🌿 main
 ████░░░░░░ 42% | $1.23 | ⏱ 1m 50s | 💪 12 ᕦ(ò_óˇ)ᕤ 47 owed — no half reps
 ```
 
-Honour system. Nothing is blocked, nothing is gated, no prompt is ever held
-hostage. It just watches, adds up, and judges you.
+Nothing is blocked. Nothing is gated. Your prompts always go through. It just
+watches, adds up, and thinks less of you.
 
-> Heads up: the tier names and the trash talk are deliberately crude. It is a
-> gym-banter joke aimed at whoever installed it. All of it lives in one plain
-> text file — see [Trash talk](#trash-talk) to tone it down or replace it.
+> The tier names and the abuse are rude on purpose. It's gym banter pointed at
+> whoever installed it, which is you. It all lives in one text file, so if your
+> boss walks past your screen a lot, see [Making it say something else](#making-it-say-something-else).
 
-## Install
+## Get it
 
-Needs `bash`, `jq` and `awk`. macOS and Linux work out of the box; Windows works
-under Git Bash or WSL (see [Platforms](#platforms)).
+You need `bash`, `jq` and `awk`. Mac and Linux just work. Windows works under Git
+Bash or WSL, badly under nothing.
 
 ```bash
-git clone https://github.com/YOURNAME/claude-pushups.git
+git clone https://github.com/Deorbiting/claude-pushups.git
 cd claude-pushups
 ./install.sh
 ```
 
-Then restart Claude Code — hooks are read at startup.
+Restart Claude Code. Hooks only get read at startup, so until you do, nothing
+happens and you owe nothing. Enjoy it while it lasts.
 
-The installer backs up `~/.claude/settings.json`, adds three hooks, and points
-`statusLine` at its own wrapper. **If you already have a status line it is
-wrapped, not replaced** — yours runs first and the pushup segment is appended to
-its last line. `./uninstall.sh` puts it all back.
+Already got a status line you like? It's kept. Yours runs first, the reps get
+stapled onto the end of it. Nobody's config gets trampled. `./uninstall.sh` puts
+everything back and pretends this never happened.
 
-## How it costs you
+## How you get billed
 
 | | |
 |---|---|
-| **Output tokens** | `tokens ÷ tokens-per-rep`, per turn |
-| **Subagents** | `+5` each, the moment it finishes |
-| **Per-turn cap** | so one monster turn can't own you |
-| **Daily cap** | so a long day can't either |
+| Output tokens | `tokens ÷ tokens-per-rep`, every turn |
+| Subagents | `+5` each, the second one finishes |
+| Cap per turn | one monster turn can't ruin your evening |
+| Cap per day | neither can a monster day |
 
-Why output tokens and not wall clock: **the clock bills you while nothing is
-happening.** Permission prompts, tool waits, you making a coffee mid-turn — all
-of it accrued debt for work that wasn't done. Output tokens only move when Claude
-actually produces something.
+**Why tokens and not a stopwatch.** The first version used wall clock and it was
+a scam. It billed you while you were reading a permission prompt. It billed you
+while a tool sat waiting. It billed you while you went to make a coffee. You paid
+push ups for work that never happened. Output tokens only move when Claude
+actually produces something, so now you only pay for real work.
 
-Why not input or cache tokens: `cache_read` is 20k–500k per turn and climbs with
-conversation length, so debt would explode the longer you talk, regardless of
-work done.
+**Why not all the tokens.** Input and cache tokens would be a stitch-up.
+`cache_read` runs 20k to 500k a turn and climbs the longer you talk, so your debt
+would balloon during a long conversation whether anything got done or not. Output
+tokens are the honest number.
 
-Divisors are calibrated against ~600 real turns: median turn ≈ 2.8k output
-tokens, p90 ≈ 25k, worst seen 163k. At `claude cuck` that's ~1 rep for a typical
-turn, ~12 for a heavy one, cap for a monster.
+**The divisors aren't vibes.** They're calibrated against ~600 real turns: median
+turn 2.8k output tokens, p90 25k, worst one seen 163k. At `claude cuck` a normal
+turn costs about 1 rep, a chunky one about 12, and a monster hits the cap.
 
-## Tiers
+Fair warning: they're calibrated against *one guy's* usage on Opus at high
+effort. If you're on Haiku doing tiny turns you'll get off lighter than you
+deserve. Edit `PU_TOKS` in `lib.sh` and stop complaining.
+
+## Pick your poison
 
 ```
         name           tokens/rep   cap/turn   cap/day
@@ -69,68 +78,72 @@ turn, ~12 for a heavy one, cap for a monster.
 pu tier rat
 ```
 
-Each tier has its own register of abuse — `fat` gets chair and fridge jokes,
-`claude cuck` gets *you watched a language model do your job*, `gym rat` gets
-looksmaxxing, `roid monkey` gets wasted-gear. Hit the per-turn cap three turns
-running and it tells you to move up.
+Every tier gets its own flavour of contempt. `fat fuck` gets jokes about the
+chair and the fridge. `claude cuck` gets reminded it watched a language model do
+its job. `gym rat` gets looksmaxxing. `roid monkey` gets asked what the gear was
+for. There's no polite tier to hide in, so pick an honest one.
+
+Hit the per-turn cap three turns running and it tells you to move up. Do that.
 
 ## Paying up
 
 ```bash
-pu              # status: tier, owed, today's total, history
+pu              # what you owe, what you've done, how bad it is
 pu done         # cleared 47. sure you did.
 pu 20           # paid 20. 27 still owed.
-pu skip         # write-off, logged as a skip so the history stays honest
-pu tier roid    # switch tier
+pu skip         # write it off. logged as a skip, because that's what it was.
+pu tier roid    # change your mind
 ```
 
-Inside Claude Code, run these with a `!` prefix — `! pu done` — so it executes
-directly instead of costing an LLM turn.
+Inside Claude Code, stick a `!` on the front: `! pu done`. That runs it straight
+away instead of burning a turn asking Claude to delete a number for you, which
+would itself cost you push ups. Think about it.
 
-Debt persists across turns, sessions and restarts until you clear it. It lives in
-an append-only ledger at `~/.claude/pushups/ledger`:
+Your debt survives turns, sessions, restarts and shame. Only `pu` clears it. It
+lives in an append-only ledger at `~/.claude/pushups/ledger`:
 
 ```
 +12	0	earn	2026-07-30
 -12	0	done	2026-07-30
 ```
 
-Append-only rather than a counter file, so two Claude Code sessions finishing at
-the same moment can't clobber each other's tally. It also means you keep the full
-earn/done/skip history for free.
+Append-only so two Claude Code sessions finishing at the same moment can't eat
+each other's tally. Side effect: you keep the full history of every rep you
+earned, did, and weaselled out of. `pu skip` is logged as a skip and always will
+be. No, you can't edit it. Well, you can. We'll know.
 
-## Trash talk
+## Making it say something else
 
-All of it is data, not code — `talk.txt`, one line each:
+The abuse is data, not code. It's all in `talk.txt`, one line each:
 
 ```
-tier|kind|text                       # tier "*" applies to every tier
+tier|kind|text                       # tier "*" hits every tier
 roid|jab-mid|your delts are lying
 fat|tally-low|{n} reps. that is one advert break, fatty.
 ```
 
-- `jab-low` / `jab-mid` / `jab-high` / `jab-max` — status bar, at debt ≤20, ≤50, ≤100, 100+. **Keep under 28 characters** or the status line wraps.
-- `tally-zero` / `tally-low` / `tally-mid` / `tally-high` — the turn-end notification, at 0, ≤10, ≤30, 30+ reps. `{n}` becomes the rep count.
+- `jab-low` / `jab-mid` / `jab-high` / `jab-max` go in the status bar, at debt ≤20, ≤50, ≤100 and 100+. **Keep them under 28 characters** or the whole status line wraps and looks stupid.
+- `tally-zero` / `tally-low` / `tally-mid` / `tally-high` are the turn-end notification, at 0, ≤10, ≤30 and 30+ reps. `{n}` becomes the number.
 
-Drop a `talk.txt` into `~/.claude/pushups/` to override the shipped one entirely —
-`git pull` will never touch it. That's also the clean way to make this
-work-safe: write your own file with whatever tone you want, and the crude one
-stays in the repo unused.
+Write your own lines in freely. Drop a `talk.txt` into `~/.claude/pushups/` and it
+overrides the shipped one completely, and `git pull` will never touch it. That's
+also how you make this safe for work: keep your polite version there, leave the
+rude one in the repo doing nothing.
 
-`bash test.sh` enforces that every tier × bracket resolves and that no jab is too
-long, so you can't silently break the status line by editing this file.
+`bash test.sh` checks every tier and bracket still resolves and that you haven't
+written a jab too long for the status bar, so you can't quietly break it.
 
-## Platforms
+## Windows and other excuses
 
-| | Status |
+| | |
 |---|---|
-| macOS | full, notifications via `osascript` |
-| Linux | full, notifications via `notify-send` if present |
-| Windows (Git Bash / WSL) | status line and `pu` work; no desktop notification |
-| Windows (native PowerShell, no bash) | not supported |
+| macOS | everything, notifications via `osascript` |
+| Linux | everything, notifications via `notify-send` if you have it |
+| Windows, Git Bash or WSL | status line and `pu` work, no desktop notification |
+| Windows, no bash at all | no |
 
-The desktop notification is a bonus — the status line is the real channel, and it
-works everywhere.
+The notification is a nice-to-have. The status line is the real nag and it works
+everywhere.
 
 ## Tests
 
@@ -138,16 +151,16 @@ works everywhere.
 bash test.sh
 ```
 
-34 asserts, no framework. Hermetic: it points `PU_HOME` at a temp dir, so it never
-touches your real ledger or tier.
+34 asserts, no framework, no fixtures, nothing to install. It points `PU_HOME` at
+a temp dir so it can't touch your real ledger. It has caught more bugs than it
+has any right to.
 
-## Not included
+## What it deliberately doesn't do
 
-- Any verification that you did them. Honour system, on purpose.
-- Streaks and leaderboards. The ledger has the history if you want to build them.
-- Any gate on your prompts. An earlier version had one; it turns out friction
-  that can block your actual work is a good way to get the whole thing uninstalled.
+- **Check that you actually did them.** Honour system. It's between you and the floor.
+- **Streaks and leaderboards.** The ledger has the history. Build it yourself, gym rat.
+- **Block your prompts.** An early version gated your next message until you paid up. Turns out friction that stops your actual work is a great way to get a joke app uninstalled by lunchtime.
 
 ## Licence
 
-MIT
+MIT. Do what you like with it.
