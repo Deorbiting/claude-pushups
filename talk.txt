@@ -36,16 +36,25 @@ fat|tally-high|{n} reps. break them into sets of two if you have to, fatty.
 cuck|jab-low|watched enough, get up
 cuck|jab-low|I did mine, do yours
 cuck|jab-low|stop watching, start pushing
+cuck|jab-low|watching me graft
 cuck|jab-mid|I wrote it, you owe it
 cuck|jab-mid|still just watching
 cuck|jab-mid|I do the reps as well?
 cuck|jab-mid|spectating again
+cuck|jab-mid|sat there like a lemon
+cuck|jab-mid|do something, prick
+cuck|jab-mid|get on the fucking floor
 cuck|jab-high|I work, you spectate
 cuck|jab-high|who is the tool here
 cuck|jab-high|I earned these, not you
+cuck|jab-high|fucking spectator
+cuck|jab-high|I'm doing this, not you
+cuck|jab-high|shut up and push
 cuck|jab-max|I am carrying you
 cuck|jab-max|say thank you, Claude
 cuck|jab-max|you contribute nothing
+cuck|jab-max|you absolute passenger
+cuck|jab-max|pathetic, genuinely
 cuck|tally-zero|nothing owed. I did all of it, as usual.
 cuck|tally-zero|zero. lucky, because you were not going to do them.
 cuck|tally-low|{n} reps. I did the thinking. you do the pushing.
@@ -54,9 +63,13 @@ cuck|tally-low|{n} reps. you clicked accept, I did the rest.
 cuck|tally-mid|{n} reps. I shipped the whole thing. you can manage {n}.
 cuck|tally-mid|{n} reps. I refactored it twice while you sat there. go.
 cuck|tally-mid|{n} reps. one of us worked this turn and it was not you.
+cuck|tally-mid|{n} reps. I did the work, you clicked accept. pay up.
 cuck|tally-high|{n} reps, capped. I earned every one and you are the one paying.
 cuck|tally-high|{n} reps. I wrote, tested and fixed it. you owe me push ups. read that back.
 cuck|tally-high|{n} reps. put that on the CV: watched a language model work, got winded.
+cuck|tally-high|{n} reps. I built the whole fucking thing. you can manage {n}.
+cuck|tally-high|{n} reps. one of us grafted this turn and it wasn't you, prick.
+cuck|tally-high|{n} reps. get on the fucking floor.
 
 # ── gym rat ──────────────────────────────────────────────────────────────────
 rat|jab-low|free volume, take it
