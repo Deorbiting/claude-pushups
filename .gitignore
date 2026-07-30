@@ -1,0 +1,7 @@
+# User state lives in ~/.claude/pushups, but keep these out in case anyone
+# runs with PU_HOME pointed at the clone.
+tier
+ledger
+wrapped
+*.backup
+.DS_Store

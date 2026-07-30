@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# The whole CLI. Run it from Claude Code with `! pu` — no LLM turn, no tokens.
+#   pu            status
+#   pu done       clear the lot (you did them)
+#   pu 12         pay 12 off
+#   pu skip       write it off, logged as a skip so the history stays honest
+#   pu tier rat   fat | cuck | rat | roid
+# Resolve the symlink chain: this is usually installed as a symlink on PATH.
+self=$0; while [ -L "$self" ]; do self=$(readlink "$self"); done
+. "$(cd "$(dirname "$self")" && pwd)/lib.sh"
+pu_tier; pu_debt; pu_today
+
+case "$1" in
+  tier)
+    case "$2" in
+      fat|cuck|rat|roid)
+        mkdir -p "$PU_DIR"; echo "$2" > "$PU_DIR/tier"; pu_tier
+        echo "tier: $PU_NAME (1 rep / ${PU_TOKS} output tokens, cap $PU_CAP/turn, $PU_DAILY/day)" ;;
+      *)
+        echo "tier: $PU_NAME"
+        echo "        name           tokens/rep   cap/turn   cap/day"
+        echo "  fat   fat fuck            4000         15        30"
+        echo "  cuck  claude cuck         2000         35        75"
+        echo "  rat   gym rat             1000         60       150"
+        echo "  roid  roid monkey          600         99       250" ;;
+    esac
+    exit 0 ;;
+  done|all)
+    [ "$PU_DEBT" -eq 0 ] && { echo "nothing owed."; exit 0; }
+    pu_pay "-$PU_DEBT" done; echo "cleared $PU_DEBT. sure you did."; exit 0 ;;
+  skip|fuckit)
+    [ "$PU_DEBT" -eq 0 ] && { echo "nothing to skip."; exit 0; }
+    pu_pay "-$PU_DEBT" skip; echo "wrote off $PU_DEBT. logged as a skip, because it was one."; exit 0 ;;
+  ''|status)
+    printf 'tier: %s (1 rep / %s output tokens, cap %s/turn, %s/day)\n' \
+      "$PU_NAME" "$PU_TOKS" "$PU_CAP" "$PU_DAILY"
+    printf 'owed: %s' "$PU_DEBT"
+    j=$(pu_jab "$PU_DEBT") && printf ' — %s' "$j"; echo
+    printf 'today: %s of %s earned' "$PU_TODAY" "$PU_DAILY"
+    [ "$PU_TODAY" -ge "$PU_DAILY" ] && printf ' (capped, free until tomorrow)'; echo
+    if [ -f "$PU_LEDGER" ]; then
+      printf 'turns %s / done %s / skipped %s\n' \
+        "$(grep -c '	earn	' "$PU_LEDGER")" "$(grep -c '	done	' "$PU_LEDGER")" "$(grep -c '	skip	' "$PU_LEDGER")"
+    fi
+    exit 0 ;;
+  -h|--help|help)
+    sed -n '3,8p' "$(cd "$(dirname "$self")" && pwd)/pu" | sed 's/^# \{0,1\}//'; exit 0 ;;
+esac
+
+# Numeric: partial payment, never past zero.
+case "$1" in
+  *[!0-9]*) echo "usage: pu [done|skip|<n>|tier <name>]"; exit 1 ;;
+esac
+[ "$PU_DEBT" -eq 0 ] && { echo "nothing owed."; exit 0; }
+n=$1; [ "$n" -gt "$PU_DEBT" ] && n=$PU_DEBT
+pu_pay "-$n" done
+echo "paid $n. $(( PU_DEBT - n )) still owed."

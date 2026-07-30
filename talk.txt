@@ -1,0 +1,121 @@
+# Trash talk. Format: tier|kind|text        tier "*" = applies to every tier.
+# tiers: fat (fat fuck) | cuck (claude cuck) | rat (gym rat) | roid (roid monkey)
+# kinds: jab-low/mid/high/max  = status bar, KEEP UNDER ~28 CHARS or the line wraps
+#        tally-zero/low/mid/high = turn-end notification, {n} = rep count, full sentences fine
+# Add lines freely, no code change needed. Blank lines and # comments ignored.
+
+# ── fat fuck ─────────────────────────────────────────────────────────────────
+fat|jab-low|start small, fatty
+fat|jab-low|one is not zero
+fat|jab-low|get off the chair
+fat|jab-low|the floor is right there
+fat|jab-mid|the chair wins again
+fat|jab-mid|still sat down
+fat|jab-mid|biscuits are not reps
+fat|jab-mid|you are losing to a chair
+fat|jab-high|the floor misses you
+fat|jab-high|chair 1, you 0
+fat|jab-high|you have never seen it
+fat|jab-high|three days of sitting
+fat|jab-max|sell the laptop, fatty
+fat|jab-max|you are furniture now
+fat|jab-max|this is a cry for help
+fat|tally-zero|nothing owed. even you managed that.
+fat|tally-zero|zero. your favourite number, big man.
+fat|tally-low|{n} reps. fewer than the snacks you had watching me work.
+fat|tally-low|{n} reps. that is one advert break, fatty.
+fat|tally-low|{n} reps. I have seen you get up for the fridge faster than this.
+fat|tally-mid|{n} reps. knees down if you must, just move something.
+fat|tally-mid|{n} reps. full range. yes, chest to floor, all the way down.
+fat|tally-mid|{n} reps. the chair is not going anywhere. it will wait.
+fat|tally-high|{n} reps, capped, because I have seen what you can do.
+fat|tally-high|{n} reps. that is the ceiling and it will still take you all night.
+fat|tally-high|{n} reps. break them into sets of two if you have to, fatty.
+
+# ── claude cuck ──────────────────────────────────────────────────────────────
+cuck|jab-low|watched enough, get up
+cuck|jab-low|I did mine, do yours
+cuck|jab-low|stop watching, start pushing
+cuck|jab-mid|I wrote it, you owe it
+cuck|jab-mid|still just watching
+cuck|jab-mid|I do the reps as well?
+cuck|jab-mid|spectating again
+cuck|jab-high|I work, you spectate
+cuck|jab-high|who is the tool here
+cuck|jab-high|I earned these, not you
+cuck|jab-max|I am carrying you
+cuck|jab-max|say thank you, Claude
+cuck|jab-max|you contribute nothing
+cuck|tally-zero|nothing owed. I did all of it, as usual.
+cuck|tally-zero|zero. lucky, because you were not going to do them.
+cuck|tally-low|{n} reps. I did the thinking. you do the pushing.
+cuck|tally-low|{n} reps. that is the rent on watching me work.
+cuck|tally-low|{n} reps. you clicked accept, I did the rest.
+cuck|tally-mid|{n} reps. I shipped the whole thing. you can manage {n}.
+cuck|tally-mid|{n} reps. I refactored it twice while you sat there. go.
+cuck|tally-mid|{n} reps. one of us worked this turn and it was not you.
+cuck|tally-high|{n} reps, capped. I earned every one and you are the one paying.
+cuck|tally-high|{n} reps. I wrote, tested and fixed it. you owe me push ups. read that back.
+cuck|tally-high|{n} reps. put that on the CV: watched a language model work, got winded.
+
+# ── gym rat ──────────────────────────────────────────────────────────────────
+rat|jab-low|free volume, take it
+rat|jab-low|chasing the pump
+rat|jab-low|easy sets, go
+rat|jab-mid|mogged by a terminal
+rat|jab-mid|that is two sets, move
+rat|jab-mid|jawline needs the blood
+rat|jab-mid|your split is slipping
+rat|jab-high|all mirror, no reps
+rat|jab-high|rest day number nine
+rat|jab-high|your split is fiction
+rat|jab-high|deload, or excuses
+rat|jab-max|you are a gym poster
+rat|jab-max|fake natty at resting
+rat|jab-max|delete the mirror pics
+rat|tally-zero|nothing owed. free recovery, take the win.
+rat|tally-zero|zero. that is not a rest day, that is nothing happening.
+rat|tally-low|{n} reps. barely a warmup set. you know this.
+rat|tally-low|{n} reps. free volume and you are thinking about it.
+rat|tally-low|{n} reps. that is not training, that is admin.
+rat|tally-mid|{n} reps. slow eccentric, chest to floor, no ego.
+rat|tally-mid|{n} reps. two clean sets. the pump is free, take it.
+rat|tally-mid|{n} reps. this is the volume the mirror is asking for.
+rat|tally-high|{n} reps, capped. break it into five sets and stop whinging.
+rat|tally-high|{n} reps. that is a real chest session and you earned it sitting down.
+rat|tally-high|{n} reps. you post the physique, now pay for it.
+
+# ── roid monkey ──────────────────────────────────────────────────────────────
+roid|jab-low|that is a warmup set
+roid|jab-low|the gear is idling
+roid|jab-low|traps do not excuse it
+roid|jab-mid|all gear, no reps
+roid|jab-mid|expensive way to be weak
+roid|jab-mid|your delts are lying
+roid|jab-high|wasted cycle, monkey
+roid|jab-high|the needle did the work
+roid|jab-high|shut up and press
+roid|jab-high|puffy, not strong
+roid|jab-max|pinning for nothing
+roid|jab-max|back acne for nothing
+roid|jab-max|all that for a chair
+roid|tally-zero|nothing owed. the cycle continues to do nothing.
+roid|tally-zero|zero. impressive, for someone on that much.
+roid|tally-low|{n} reps. you take more compounds than that in a week.
+roid|tally-low|{n} reps. that is not a set, that is a stretch.
+roid|tally-low|{n} reps. the gear did not make you exempt.
+roid|tally-mid|{n} reps. unracked, chest to floor, no bounce, monkey.
+roid|tally-mid|{n} reps. you look the part. now do the part.
+roid|tally-mid|{n} reps. cheap at the price you are paying for those delts.
+roid|tally-high|{n} reps, capped. you should be laughing at this number.
+roid|tally-high|{n} reps. if that is hard, the only thing you built was water.
+roid|tally-high|{n} reps. all that gear and a terminal is out-repping you.
+
+# ── any tier ─────────────────────────────────────────────────────────────────
+*|jab-low|get up
+*|jab-mid|no half reps
+*|jab-high|pay up, coward
+*|jab-max|just delete the hook
+*|tally-zero|nothing owed. must be nice.
+*|tally-mid|{n} reps. full range of motion or they do not count, and you know it.
+*|tally-high|{n} reps. that is the ceiling and you earned every one, you absolute bitch.
