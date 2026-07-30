@@ -14,6 +14,8 @@ watches and adds up.
 
 Needs `bash`, `jq` and `awk`.
 
+### Claude Code
+
 ```bash
 git clone https://github.com/Deorbiting/claude-pushups.git
 cd claude-pushups
@@ -22,6 +24,29 @@ cd claude-pushups
 
 Restart Claude Code. Got a status line already? It's kept, and the reps get
 stapled on the end of it. `./uninstall.sh` puts everything back.
+
+### Hermes
+
+```bash
+git clone https://github.com/Deorbiting/claude-pushups.git
+cd claude-pushups
+./install-hermes.sh
+```
+
+Restart Hermes, or start it once with `hermes --accept-hooks` to approve the
+new shell hooks non-interactively. Hermes does not currently expose a
+Claude-style custom status line, so the Hermes port banks reps from API usage,
+sends the same best-effort desktop notification, and gives you `hpu` for the
+Hermes ledger:
+
+```bash
+hpu              # what you owe in Hermes
+hpu done         # cleared 47. sure you did.
+hpu tier rat     # switch tier
+```
+
+`./uninstall-hermes.sh` removes the Hermes hooks and keeps the ledger unless
+you pass `--purge`.
 
 ## Use it
 
@@ -72,8 +97,9 @@ one. `git pull` won't touch it.
 ## Bits and pieces
 
 Reps come from output tokens, not the clock, so you don't get billed while you
-read a permission prompt. Subagents are +5 each. Ledger lives at
-`~/.claude/pushups/ledger`.
+read a permission prompt. Subagents are +5 each. Claude Code's ledger lives at
+`~/.claude/pushups/ledger`; Hermes' ledger lives at
+`~/.hermes/pushups/ledger`.
 
 | | |
 |---|---|

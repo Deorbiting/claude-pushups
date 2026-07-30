@@ -4,7 +4,7 @@
 set -e
 export PU_HOME=$(mktemp -d)
 . "$(cd "$(dirname "$0")" && pwd)/lib.sh"
-PU_STATE=$(mktemp -d); sid=test; d="$PU_STATE/$sid"
+PU_STATE=$(mktemp -d); export PU_STATE; sid=test; d="$PU_STATE/$sid"
 trap 'rm -rf "$PU_HOME" "$PU_STATE"' EXIT
 
 eq() { [ "$2" = "$3" ] && echo "ok   $1" || { echo "FAIL $1: want $3, got $2"; exit 1; }; }
@@ -55,7 +55,20 @@ mktx 3 1000; pu_reps $sid; eq "cache warm"  "$PU_REPS" 1
 for _ in 1 2 3; do printf '{"type":"assistant","message":{"id":"mX","usage":{"output_tokens":9000}}}\n' >> "$d.tx.jsonl"; done
 pu_reps $sid; eq "cache invalidates on growth" "$PU_REPS" 6
 
+# --- Hermes hook accounting --------------------------------------------------
+tier cuck
+: > "$PU_LEDGER"
+hermes_payload() { jq -nc "$1"; }
+hermes_payload '{hook_event_name:"pre_llm_call", session_id:"hermes-test"}' | bash "$PU_SELF/hermes.sh" >/dev/null
+hermes_payload '{hook_event_name:"post_api_request", session_id:"hermes-test", extra:{api_request_id:"a1", usage:{output_tokens:5000}}}' | bash "$PU_SELF/hermes.sh" >/dev/null
+hermes_payload '{hook_event_name:"post_api_request", session_id:"hermes-test", extra:{api_request_id:"a1", usage:{output_tokens:5000}}}' | bash "$PU_SELF/hermes.sh" >/dev/null
+hermes_payload '{hook_event_name:"subagent_stop", session_id:"hermes-test", extra:{child_status:"completed"}}' | bash "$PU_SELF/hermes.sh" >/dev/null
+pu_reps hermes-test; eq "Hermes sums API output once plus subagent" "$PU_REPS/$PU_TOKENS" "7/5000"
+hermes_payload '{hook_event_name:"on_session_end", session_id:"hermes-test", extra:{completed:true, interrupted:false}}' | bash "$PU_SELF/hermes.sh" >/dev/null
+pu_debt; eq "Hermes banks reps on session end" "$PU_DEBT" 7
+
 # --- debt --------------------------------------------------------------------
+rm -f "$PU_LEDGER"
 pu_debt; eq "no ledger = no debt" "$PU_DEBT" 0
 printf '+21\t0\tearn\t2020-01-01\n+14\t1\tearn\t2020-01-01\n' > "$PU_LEDGER"
 pu_debt; eq "debt sums earns"     "$PU_DEBT" 35

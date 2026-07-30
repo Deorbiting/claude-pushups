@@ -13,7 +13,9 @@
 # output tokens, p90 ~25k, worst seen 163k.
 
 PU_SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PU_DIR="${PU_HOME:-$HOME/.claude/pushups}"
+# Claude Code keeps the original ~/.claude path. Hermes uses hermes.sh, which
+# sets PU_DEFAULT_HOME to ~/.hermes/pushups before sourcing this file.
+PU_DIR="${PU_HOME:-${PU_DEFAULT_HOME:-$HOME/.claude/pushups}}"
 PU_LEDGER="$PU_DIR/ledger"
 
 # Abuse lives in data, not code: "tier|kind|text", tier "*" applies to all.
@@ -23,7 +25,7 @@ PU_TALK="$PU_DIR/talk.txt"
 [ -f "$PU_TALK" ] || PU_TALK="$PU_SELF/talk.txt"
 
 # Not /tmp: Windows (Git Bash) has no writable /tmp of its own.
-PU_STATE="${TMPDIR:-/tmp}/cc-pushups"
+PU_STATE="${PU_STATE:-${TMPDIR:-/tmp}/cc-pushups}"
 PU_STATE="${PU_STATE%/}"
 
 PU_AGENT_REPS=5        # flat bonus per subagent: its tokens land in its own transcript, not ours
@@ -68,16 +70,28 @@ pu_turn_tokens() {
 pu_reps() {
   local d="$PU_STATE/$1" tx line agents size cache
   [ -f "$d.start" ] || return 1
-  tx=$(pu_read "$d.tx"); line=$(pu_read "$d.line")
-  size=0; [ -f "$tx" ] && size=$(wc -c < "$tx" 2>/dev/null | tr -d ' ')
-  cache=$(pu_read "$d.cache")
-  if [ -n "$cache" ] && [ "${cache%% *}" = "$size" ]; then
-    PU_TOKENS=${cache##* }
-  else
-    PU_TOKENS=$(pu_turn_tokens "$tx" "${line:-0}")
-    printf '%s %s' "$size" "$PU_TOKENS" > "$d.cache" 2>/dev/null
-  fi
   agents=$(wc -l < "$d.agents" 2>/dev/null | tr -d ' ')
+
+  if [ -f "$d.tokens" ]; then
+    size=0; [ -f "$d.tokens" ] && size=$(wc -c < "$d.tokens" 2>/dev/null | tr -d ' ')
+    cache=$(pu_read "$d.cache")
+    if [ -n "$cache" ] && [ "${cache%% *}" = "$size" ]; then
+      PU_TOKENS=${cache##* }
+    else
+      PU_TOKENS=$(awk '{s+=$1} END {print s+0}' "$d.tokens" 2>/dev/null) || PU_TOKENS=0
+      printf '%s %s' "$size" "$PU_TOKENS" > "$d.cache" 2>/dev/null
+    fi
+  else
+    tx=$(pu_read "$d.tx"); line=$(pu_read "$d.line")
+    size=0; [ -f "$tx" ] && size=$(wc -c < "$tx" 2>/dev/null | tr -d ' ')
+    cache=$(pu_read "$d.cache")
+    if [ -n "$cache" ] && [ "${cache%% *}" = "$size" ]; then
+      PU_TOKENS=${cache##* }
+    else
+      PU_TOKENS=$(pu_turn_tokens "$tx" "${line:-0}")
+      printf '%s %s' "$size" "$PU_TOKENS" > "$d.cache" 2>/dev/null
+    fi
+  fi
   PU_REPS=$(( PU_TOKENS / PU_TOKS + ${agents:-0} * PU_AGENT_REPS ))
   PU_CAPPED=0
   if [ "$PU_REPS" -gt "$PU_CAP" ]; then PU_REPS=$PU_CAP; PU_CAPPED=1; fi

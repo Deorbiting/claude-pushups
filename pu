@@ -7,6 +7,9 @@
 #   pu tier rat   fat | cuck | rat | roid
 # Resolve the symlink chain: this is usually installed as a symlink on PATH.
 self=$0; while [ -L "$self" ]; do self=$(readlink "$self"); done
+case "$(basename "$0")" in
+  hpu|hermes-pu) PU_DEFAULT_HOME="${PU_DEFAULT_HOME:-$HOME/.hermes/pushups}"; export PU_DEFAULT_HOME ;;
+esac
 . "$(cd "$(dirname "$self")" && pwd)/lib.sh"
 pu_tier; pu_debt; pu_today
 
