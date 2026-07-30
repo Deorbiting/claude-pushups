@@ -5,10 +5,7 @@ Claude Code does your job. You do push ups. That's the deal.
 It counts the tokens Claude just burned doing your work, turns them into reps you
 owe, and puts the number in your status line where you can't ignore it.
 
-```
-[Opus 5] 📁 my-project | 🌿 main
-████░░░░░░ 42% | $1.23 | ⏱ 1m 50s | 💪 12 ᕦ(ò_óˇ)ᕤ 47 owed — no half reps
-```
+![The status line counting reps up while Claude Code works, then banking them to 48 owed](assets/demo.gif)
 
 Nothing is blocked, nothing is gated, your prompts always go through. It just
 watches and adds up.
