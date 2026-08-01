@@ -97,8 +97,12 @@ long=$(awk -F'|' '/^[[:space:]]*(#|$)/{next} $2 ~ /^jab-/ && length($3) > 28 {pr
 [ -z "$long" ] || { echo "FAIL jab too long for the status bar:"; echo "$long"; exit 1; }
 echo "ok   every jab fits the status bar"
 
-# A quote in user-authored talk.txt would break the osascript notification.
-pu_notify "test" 'he said "no" \ and left' >/dev/null && echo "ok   notify survives quotes"
+# Exercise notification quoting without touching the desktop notification daemon.
+uname() { printf 'Linux\n'; }
+notify-send() { printf '%s\n' "$@" > "$PU_HOME/notify.args"; }
+pu_notify "test" 'he said "no" \ and left'
+eq "notify title" "$(sed -n '1p' "$PU_HOME/notify.args")" "test"
+eq "notify survives quotes" "$(sed -n '2p' "$PU_HOME/notify.args")" "he said no  and left"
 
 # --- misc --------------------------------------------------------------------
 eq "sid cannot escape state dir" "$(pu_sid '../../etc/passwd')" "etcpasswd"
