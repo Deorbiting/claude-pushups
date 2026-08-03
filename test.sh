@@ -71,6 +71,31 @@ pu_today; eq "today sums today only" "$PU_TODAY" 50
 printf -- '-10\t0\tdone\t%s\n' "$today" >> "$PU_LEDGER"
 pu_today; eq "paying reps off does not buy daily headroom" "$PU_TODAY" 50
 
+# --- debt ceiling ------------------------------------------------------------
+# Unbounded debt stops being a target and becomes wallpaper, so anything over a
+# day's worth rots — logged as `lapse`, never silently dropped.
+tier cuck   # ceiling 75
+printf '+300\t0\tearn\t2020-01-01\n' > "$PU_LEDGER"
+pu_settle
+eq "debt over the ceiling is trimmed"  "$PU_DEBT" 75
+eq "the excess is reported"            "$PU_LAPSED" 225
+eq "and written to the ledger"         "$(grep -c 'lapse' "$PU_LEDGER")" 1
+pu_lapsed_total; eq "lapsed total"     "$PU_LAPSED_TOTAL" 225
+
+pu_settle
+eq "settling again is a no-op"         "$PU_LAPSED" 0
+pu_debt; eq "debt stays at the ceiling" "$PU_DEBT" 75
+
+printf '+10\t0\tearn\t2020-01-01\n' > "$PU_LEDGER"
+pu_settle
+eq "debt under the ceiling is untouched" "$PU_DEBT" 10
+eq "nothing lapses"                      "$PU_LAPSED" 0
+
+tier fat    # ceiling 30, so the same debt lapses harder
+printf '+300\t0\tearn\t2020-01-01\n' > "$PU_LEDGER"
+pu_settle; eq "ceiling follows the tier" "$PU_DEBT" 30
+rm -f "$PU_LEDGER"
+
 # --- talk.txt ----------------------------------------------------------------
 tier cuck
 eq "jab is stable for a given debt" "$(pu_jab 47)" "$(pu_jab 47)"

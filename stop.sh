@@ -18,9 +18,10 @@ if [ "$PU_REPS" -gt 0 ]; then
   mkdir -p "$PU_DIR"
   printf '+%s\t%s\tearn\t%s\n' "$PU_REPS" "$PU_CAPPED" "$(date +%F)" >> "$PU_LEDGER"
 fi
-pu_debt
+pu_settle   # anything above a day's worth rots, and is logged as such
 
 msg=$(pu_talk "$PU_REPS")
+[ "${PU_LAPSED:-0}" -gt 0 ] && msg="$msg — $PU_LAPSED lapsed, you let them rot"
 [ "$PU_DEBT" -ne "$PU_REPS" ] && msg="$msg ($PU_DEBT owed total)"
 if [ "$maxed" = 1 ]; then
   msg="$msg — daily cap of $PU_DAILY hit, you are off the hook until tomorrow."

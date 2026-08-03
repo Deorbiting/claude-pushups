@@ -9,7 +9,7 @@
 # Resolve the symlink chain: this is usually installed as a symlink on PATH.
 self=$0; while [ -L "$self" ]; do self=$(readlink "$self"); done
 . "$(cd "$(dirname "$self")" && pwd)/lib.sh"
-pu_tier; pu_debt; pu_today
+pu_tier; pu_settle; pu_today
 
 case "$1" in
   tier)
@@ -63,6 +63,8 @@ case "$1" in
     j=$(pu_jab "$PU_DEBT") && printf ' — %s' "$j"; echo
     printf 'today: %s of %s earned' "$PU_TODAY" "$PU_DAILY"
     [ "$PU_TODAY" -ge "$PU_DAILY" ] && printf ' (capped, free until tomorrow)'; echo
+    pu_lapsed_total
+    [ "$PU_LAPSED_TOTAL" -gt 0 ] && echo "lapsed: $PU_LAPSED_TOTAL left to rot (ceiling is $PU_MAX)"
     if [ -f "$PU_LEDGER" ]; then
       printf 'turns %s / done %s / skipped %s\n' \
         "$(grep -c '	earn	' "$PU_LEDGER")" "$(grep -c '	done	' "$PU_LEDGER")" "$(grep -c '	skip	' "$PU_LEDGER")"

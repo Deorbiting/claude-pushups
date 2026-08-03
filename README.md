@@ -37,7 +37,18 @@ pu tier rat     # switch tier
 
 Inside Claude Code put a `!` in front: `! pu done`.
 
-Debt survives turns, sessions and restarts. Only `pu` clears it.
+Debt survives turns, sessions and restarts. Only `pu` clears it — but it can't
+run away either. **You can never owe more than a day's worth** (75 at the default
+tier). Anything above that rots, and is logged as a `lapse` rather than quietly
+dropped:
+
+```
+owed: 75 — shut up and push
+lapsed: 265 left to rot (ceiling is 75)
+```
+
+Past a certain size a number stops being a target and becomes wallpaper, so the
+ceiling keeps the debt doable and moves the shame onto how much you let rot.
 
 ## Tiers
 

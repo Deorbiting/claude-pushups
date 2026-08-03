@@ -22,11 +22,11 @@
 
 # ── single row ───────────────────────────────────────────────────────────────
 
-# the original — eyes shifting, then squeezing out a rep
-flex|work|ᕦ(ò_óˇ)ᕤ|ᕦ(ó_òˇ)ᕤ|ᕦ(ˇ_ˇˇ)ᕤ|ᕦ(ó_òˇ)ᕤ
+# the original, unchanged — 2 frames, deliberately understated
+flex|work|ᕦ(ò_óˇ)ᕤ|ᕦ(ò_ó )ᕤ
 flex|capped|ᕦ(ˇ_ˇˇ)ᕤ|ᕦ(x_xˇ)ᕤ
 flex|owed|ᕦ(ò_ó )ᕤ|ᕦ(ò_ó·)ᕤ|ᕦ(ò_ó )ᕤ|ᕦ(·_· )ᕤ
-flex|idle|ᕦ(ò_óˇ)ᕤ|ᕦ(-_-ˇ)ᕤ|ᕦ(ò_óˇ)ᕤ|ᕦ(ò_óˇ)ᕤ
+flex|idle|ᕦ(ò_óˇ)ᕤ|ᕦ(ò_ó )ᕤ
 
 # jumping jack
 jack|work|\o/|)o(|/o\|)o(
@@ -71,3 +71,23 @@ spin|work|▛▀^▙▄|▀▜^▄▟|▄▟^▀▜|▙▄^▛▀
 spin|capped|██^██|▟▙^▜▛
 spin|owed|▗▖^▝▘|▖▗^▘▝|▝▘^▗▖|▘▝^▖▗
 spin|idle|▘·^··|·▝^··|··^·▗|··^▖·
+
+# ── newer ────────────────────────────────────────────────────────────────────
+
+# a wave rolling through, 8 frames — the liveliest single-row one
+wave|work|▁▂▃▄|▂▃▄▅|▃▄▅▆|▄▅▆▇|▅▆▇▆|▆▇▆▅|▇▆▅▄|▆▅▄▃
+wave|capped|▇▇▇▇|▆▇▇▆
+wave|owed|▁▁▂▁|▁▂▁▁|▂▁▁▁|▁▁▁▂
+wave|idle|▁▁▁▁|▂▁▁▁|▁▂▁▁|▁▁▂▁|▁▁▁▂|▁▁▁▁
+
+# one dot orbiting
+orbit|work|⠁|⠈|⠐|⠠|⠄|⠂
+orbit|capped|⠿|⠶
+orbit|owed|⠄|⠂|⠁|⠂
+orbit|idle|⠈|⠐|⠠|⠄|⠂|⠁
+
+# pressing a bar, two rows, bar comes down to meet you
+gym|work|▬▬▬^·o·|·▬·^·o·|···^▬o▬|·▬·^·o·
+gym|capped|▬▬▬^·o·|▬▬▬^·o·
+gym|owed|···^·o·|···^▬o▬|···^·o·|···^·o·
+gym|idle|···^·o·|·▬·^·o·|···^·o·|···^·o·

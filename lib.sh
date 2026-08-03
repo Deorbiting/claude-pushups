@@ -51,6 +51,9 @@ pu_tier() {
     roid|psycho) PU_TIER=roid; PU_NAME="roid monkey" PU_TOKS=600  PU_CAP=99 PU_DAILY=250 PU_NEXT="" ;;
     *)           PU_TIER=cuck; PU_NAME="claude cuck" PU_TOKS=2000 PU_CAP=35 PU_DAILY=75  PU_NEXT="gym rat" ;;
   esac
+  # You can never owe more than a day's worth. Past that a number stops being a
+  # target and becomes wallpaper — 340 owed motivates nobody.
+  PU_MAX=$PU_DAILY
 }
 
 # pu_turn_tokens <transcript> <line-offset> -> output tokens generated this turn.
@@ -109,6 +112,28 @@ pu_today() {
   PU_TODAY=$(awk -F'\t' -v d="$(date +%F)" '$3=="earn" && $4==d {s+=$1} END {print s+0}' \
     "$PU_LEDGER" 2>/dev/null) || PU_TODAY=0
   [ -z "$PU_TODAY" ] && PU_TODAY=0
+  return 0
+}
+
+# Debt above the ceiling lapses. Logged as `lapse` rather than silently dropped,
+# so the ledger still shows exactly how much you let rot. Sets PU_LAPSED to the
+# amount written off this call (0 if none). Call after pu_tier.
+pu_settle() {
+  PU_LAPSED=0
+  pu_debt
+  [ "$PU_DEBT" -le "${PU_MAX:-75}" ] && return 0
+  PU_LAPSED=$(( PU_DEBT - PU_MAX ))
+  pu_pay "-$PU_LAPSED" lapse
+  PU_DEBT=$PU_MAX
+  return 0
+}
+
+# Sets PU_LAPSED_TOTAL: everything ever allowed to rot.
+pu_lapsed_total() {
+  PU_LAPSED_TOTAL=0
+  [ -f "$PU_LEDGER" ] || return 0
+  PU_LAPSED_TOTAL=$(awk -F'\t' '$3=="lapse" {s-=$1} END {print s+0}' "$PU_LEDGER" 2>/dev/null) || PU_LAPSED_TOTAL=0
+  [ -z "$PU_LAPSED_TOTAL" ] && PU_LAPSED_TOTAL=0
   return 0
 }
 

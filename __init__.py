@@ -130,6 +130,23 @@ def _bank_with_daily_cap(reps: int, capped: int, daily_cap: int) -> tuple[int, b
     return earned, daily_maxed
 
 
+def _settle() -> int:
+    """Trim debt above the ceiling, logging the excess as a lapse.
+
+    Mirrors pu_settle() in lib.sh: you can never owe more than a day's worth,
+    because past that the number stops being a target and becomes wallpaper.
+    The excess is written to the ledger as `lapse` rather than dropped, so the
+    history still shows exactly how much was left to rot. Returns that amount.
+    """
+    ceiling = _tier()[4]  # daily cap doubles as the outstanding ceiling
+    debt = _debt()
+    if debt <= ceiling:
+        return 0
+    lapsed = debt - ceiling
+    _append_ledger(-lapsed, 0, "lapse")
+    return lapsed
+
+
 def _talk_file() -> Path:
     custom = _state_dir() / "talk.txt"
     return custom if custom.is_file() else ROOT / "talk.txt"
@@ -286,9 +303,12 @@ def _on_transform_llm_output(**kwargs: Any) -> str | None:
     reps = min(uncapped, turn_cap)
     capped = int(uncapped > turn_cap)
     earned, daily_maxed = _bank_with_daily_cap(reps, capped, daily_cap)
+    lapsed = _settle()
     debt = _debt()
 
     line = f"💪 {earned} reps this turn"
+    if lapsed:
+        line += f" · {lapsed} lapsed"
     if debt:
         line += f" · {debt} owed"
         jab = _jab(debt, slug)
