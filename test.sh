@@ -175,6 +175,29 @@ cyc() { awk -F'|' -v n=jack -v t="$1" '$1==n && $2=="work" { f=NF-2; printf "%s"
 [ "$(cyc 0)" != "$(cyc 1)" ] && echo "ok   frames advance with the clock" \
   || { echo "FAIL frames do not cycle"; exit 1; }
 
+# --- exit status -------------------------------------------------------------
+# Claude Code DISCARDS the output of a status line that exits non-zero, which
+# blanks the entire bar. A trailing `[ -n "$x" ] && printf ...` returns 1 when
+# x is empty, so the script's exit status silently becomes the test's. This
+# shipped once and emptied the status bar in every session.
+run_rc() { "$@" >/dev/null 2>&1 && printf 0 || printf $?; }
+for a in flex spin none bogus; do
+  echo "$a" > "$PU_DIR/anim"
+  eq "segment.sh exits 0 (anim=$a)" "$(run_rc bash "$PU_SELF/segment.sh" nosession)" 0
+done
+rm -f "$PU_DIR/anim"
+
+sl_rc() {
+  printf '%s' '{"session_id":"nosession"}' \
+    | bash "$PU_SELF/statusline.sh" >/dev/null 2>&1 && printf 0 || printf $?
+}
+eq "statusline.sh exits 0 with no debt" "$(sl_rc)" 0
+printf '+41\t0\tearn\t%s\n' "$(date +%F)" > "$PU_LEDGER"
+eq "statusline.sh exits 0 with debt"    "$(sl_rc)" 0
+echo spin > "$PU_DIR/anim"
+eq "statusline.sh exits 0 multi-row"    "$(sl_rc)" 0
+rm -f "$PU_DIR/anim" "$PU_LEDGER"
+
 # --- misc --------------------------------------------------------------------
 eq "sid cannot escape state dir" "$(pu_sid '../../etc/passwd')" "etcpasswd"
 echo "all passed"

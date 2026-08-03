@@ -36,4 +36,5 @@ if [ "$PU_DEBT" -gt 0 ]; then
 fi
 
 printf '%s' "$out"
-[ -n "$extra" ] && printf '%s' "$extra"
+if [ -n "$extra" ]; then printf '%s' "$extra"; fi
+exit 0

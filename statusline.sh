@@ -23,4 +23,7 @@ if [ -n "$out" ]; then
 elif [ -n "$seg1" ]; then
   printf '%s\n' "$seg1"
 fi
-[ -n "$segrest" ] && printf '%s\n' "$segrest"
+if [ -n "$segrest" ]; then printf '%s\n' "$segrest"; fi
+# Must exit 0: Claude Code discards the output of a status line that fails, so
+# a trailing `[ -n "$x" ] && ...` silently blanks the whole bar when x is empty.
+exit 0
