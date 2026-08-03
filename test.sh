@@ -190,13 +190,13 @@ eq "unknown animation is silent, not broken" "$PU_FRAME" ""
 rm -f "$PU_DIR/anim"
 
 # Multi-row sets must actually carry a row separator through.
-echo spin > "$PU_DIR/anim"; pu_anim work
+echo pressup > "$PU_DIR/anim"; pu_anim work
 case "$PU_FRAME" in *'^'*) echo "ok   multi-row frame keeps its row separator" ;;
-  *) echo "FAIL spin lost its row separator: [$PU_FRAME]"; exit 1 ;; esac
+  *) echo "FAIL pressup lost its row separator: [$PU_FRAME]"; exit 1 ;; esac
 rm -f "$PU_DIR/anim"
 
 # The clock has to actually move it.
-cyc() { awk -F'|' -v n=jack -v t="$1" '$1==n && $2=="work" { f=NF-2; printf "%s", $(( t % f ) + 3) }' "$PU_ANIM"; }
+cyc() { awk -F'|' -v n=gains -v t="$1" '$1==n && $2=="work" { f=NF-2; printf "%s", $(( t % f ) + 3) }' "$PU_ANIM"; }
 [ "$(cyc 0)" != "$(cyc 1)" ] && echo "ok   frames advance with the clock" \
   || { echo "FAIL frames do not cycle"; exit 1; }
 
@@ -219,7 +219,7 @@ sl_rc() {
 eq "statusline.sh exits 0 with no debt" "$(sl_rc)" 0
 printf '+41\t0\tearn\t%s\n' "$(date +%F)" > "$PU_LEDGER"
 eq "statusline.sh exits 0 with debt"    "$(sl_rc)" 0
-echo spin > "$PU_DIR/anim"
+echo pressup > "$PU_DIR/anim"
 eq "statusline.sh exits 0 multi-row"    "$(sl_rc)" 0
 rm -f "$PU_DIR/anim" "$PU_LEDGER"
 

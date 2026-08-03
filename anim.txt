@@ -2,6 +2,10 @@
 #
 #   name|state|frame|frame|frame...
 #
+# These are all the same guy. Abstract meters — spinners, progress bars, level
+# meters — were tried and cut: this thing is about a person being mocked into
+# press ups, and a rotating block says nothing about that.
+#
 # STATE — the animation reacts to what's actually happening:
 #   work    a turn is running and reps are climbing
 #   capped  this turn hit the per-turn cap
@@ -9,85 +13,45 @@
 #   idle    nothing owed, nothing running
 # A set that omits a state falls back to its `work` frames.
 #
-# ROWS — split a frame with `^` to use more than one status-bar row.
-# Claude Code renders each printed line as its own row.
+# ROWS — split a frame with `^` for a second status-bar row. See `pressup`.
 #
-# PACE — one frame per second. `refreshInterval` has a minimum of 1s, so that
-# is the ceiling. Give a set 4+ visibly different frames or it reads as static.
+# PACE — one frame per second. `refreshInterval` has a 1s minimum, so that is
+# the ceiling. More distinct frames is the only way to look busier.
 #
 # HARD RULES, both enforced by test.sh:
 #   * every frame in a set must have the SAME number of rows
 #   * corresponding rows must be the SAME number of characters
 # A trailing `|` makes an empty frame and will fail.
+#
+# Glyphs are Canadian Syllabics (ᕦ ᕤ ᕙ ᕗ ᕕ ᐛ ᐖ) plus Latin. Stick to these and
+# it renders anywhere the original does.
 
-# ── single row ───────────────────────────────────────────────────────────────
-
-# the original, unchanged — 2 frames, deliberately understated
+# the original, untouched — arms up, arms down
 flex|work|ᕦ(ò_óˇ)ᕤ|ᕦ(ò_ó )ᕤ
-flex|capped|ᕦ(ˇ_ˇˇ)ᕤ|ᕦ(x_xˇ)ᕤ
-flex|owed|ᕦ(ò_ó )ᕤ|ᕦ(ò_ó·)ᕤ|ᕦ(ò_ó )ᕤ|ᕦ(·_· )ᕤ
+flex|capped|ᕦ(x_xˇ)ᕤ|ᕦ(x_x )ᕤ
+flex|owed|ᕦ(ò_ó )ᕤ|ᕦ(ò_ó·)ᕤ
 flex|idle|ᕦ(ò_óˇ)ᕤ|ᕦ(ò_ó )ᕤ
 
-# jumping jack
-jack|work|\o/|)o(|/o\|)o(
-jack|capped|/o\|\o/
-jack|owed|)o(|.o.|)o(|-o-
-jack|idle|)o(|)o(|/o\|)o(
+# arms actually pumping in and out
+gains|work|ᕦ(ò_óˇ)ᕤ|ᕙ(ò_óˇ)ᕗ|ᕦ(ò_óˇ)ᕤ|ᕙ(ó_òˇ)ᕗ
+gains|capped|ᕦ(x_xˇ)ᕤ|ᕙ(x_xˇ)ᕗ
+gains|owed|ᕙ(ò_ó )ᕗ|ᕙ(·_· )ᕗ|ᕙ(ò_ó )ᕗ|ᕙ(ò_ó·)ᕗ
+gains|idle|ᕙ(ò_óˇ)ᕗ|ᕦ(ò_óˇ)ᕤ|ᕙ(ò_óˇ)ᕗ|ᕙ(ò_óˇ)ᕗ
 
-# level meter
-pulse|work|▁▃▅▇|▃▅▇▅|▅▇▅▃|▇▅▃▁
-pulse|capped|▇▇▇▇|▅▅▅▅
-pulse|owed|▁▁▁▁|▁▃▁▁|▁▁▃▁|▁▁▁▃
-pulse|idle|▁▁▁▁|▁▁▃▁|▁▁▁▁|▃▁▁▁
+# the face doing the work — eyes screw shut on the hard rep
+strain|work|ᕦ(ò_óˇ)ᕤ|ᕦ(ˇ_ˇˇ)ᕤ|ᕦ(x_xˇ)ᕤ|ᕦ(ˇ_ˇˇ)ᕤ
+strain|capped|ᕦ(x_xˇ)ᕤ|ᕦ(x_x·)ᕤ
+strain|owed|ᕦ(-_-ˇ)ᕤ|ᕦ(-_- )ᕤ|ᕦ(-_-ˇ)ᕤ|ᕦ(·_·ˇ)ᕤ
+strain|idle|ᕦ(ò_óˇ)ᕤ|ᕦ(-_-ˇ)ᕤ|ᕦ(ò_óˇ)ᕤ|ᕦ(ò_óˇ)ᕤ
 
-# braille spinner
-dots|work|⠋|⠙|⠹|⠸|⠼|⠴|⠦|⠧|⠇|⠏
-dots|capped|⣿|⣷
-dots|owed|⠿|⠶|⠛|⠶
-dots|idle|⠁|⠈|⠐|⠠|⠄|⠂
+# running man, arms swapping
+run|work|ᕕ( ᐛ )ᕗ|ᕗ( ᐖ )ᕕ|ᕕ( ᐛ )ᕗ|ᕗ( ᐖ )ᕕ
+run|capped|ᕕ( x )ᕗ|ᕗ( x )ᕕ
+run|owed|ᕕ( ᐖ )ᕗ|ᕕ( - )ᕗ|ᕕ( ᐖ )ᕗ|ᕕ( · )ᕗ
+run|idle|ᕕ( ᐛ )ᕗ|ᕕ( ᐛ )ᕗ|ᕗ( ᐛ )ᕕ|ᕕ( ᐛ )ᕗ
 
-# knight rider
-bar|work|[=   ]|[ =  ]|[  = ]|[   =]|[  = ]|[ =  ]
-bar|capped|[====]|[ == ]
-bar|owed|[    ]|[.   ]|[..  ]|[.   ]
-bar|idle|[.   ]|[ .  ]|[  . ]|[   .]|[  . ]|[ .  ]
-
-# heartbeat
-beat|work|♥♡|♥♥|♡♥|♡♡
-beat|capped|♥♥|♡♡
-beat|owed|♡♡|♡♥|♡♡|♥♡
-beat|idle|♡♡|♡♡|♥♡|♡♡
-
-# ── two rows ─────────────────────────────────────────────────────────────────
-
-# someone actually doing press ups, side on, floor on the bottom row
-press|work|\o/^‾‾‾|_o_^‾‾‾|/o\^‾‾‾|_o_^‾‾‾
-press|capped|/o\^‾‾‾|\o/^‾‾‾
-press|owed|.o.^‾‾‾|_o_^‾‾‾|-o-^‾‾‾|_o_^‾‾‾
-press|idle|_o_^‾‾‾|_o_^‾‾‾|-o-^‾‾‾|_o_^‾‾‾
-
-# a block turning over
-spin|work|▛▀^▙▄|▀▜^▄▟|▄▟^▀▜|▙▄^▛▀
-spin|capped|██^██|▟▙^▜▛
-spin|owed|▗▖^▝▘|▖▗^▘▝|▝▘^▗▖|▘▝^▖▗
-spin|idle|▘·^··|·▝^··|··^·▗|··^▖·
-
-# ── newer ────────────────────────────────────────────────────────────────────
-
-# a wave rolling through, 8 frames — the liveliest single-row one
-wave|work|▁▂▃▄|▂▃▄▅|▃▄▅▆|▄▅▆▇|▅▆▇▆|▆▇▆▅|▇▆▅▄|▆▅▄▃
-wave|capped|▇▇▇▇|▆▇▇▆
-wave|owed|▁▁▂▁|▁▂▁▁|▂▁▁▁|▁▁▁▂
-wave|idle|▁▁▁▁|▂▁▁▁|▁▂▁▁|▁▁▂▁|▁▁▁▂|▁▁▁▁
-
-# one dot orbiting
-orbit|work|⠁|⠈|⠐|⠠|⠄|⠂
-orbit|capped|⠿|⠶
-orbit|owed|⠄|⠂|⠁|⠂
-orbit|idle|⠈|⠐|⠠|⠄|⠂|⠁
-
-# pressing a bar, two rows, bar comes down to meet you
-gym|work|▬▬▬^·o·|·▬·^·o·|···^▬o▬|·▬·^·o·
-gym|capped|▬▬▬^·o·|▬▬▬^·o·
-gym|owed|···^·o·|···^▬o▬|···^·o·|···^·o·
-gym|idle|···^·o·|·▬·^·o·|···^·o·|···^·o·
+# two rows: him, and the floor he is refusing to touch
+pressup|work|ᕦ(ò_óˇ)ᕤ^‾‾‾‾‾‾‾‾|ᕦ(ˇ_ˇˇ)ᕤ^‾‾‾‾‾‾‾‾|ᕦ(x_xˇ)ᕤ^‾‾‾‾‾‾‾‾|ᕦ(ˇ_ˇˇ)ᕤ^‾‾‾‾‾‾‾‾
+pressup|capped|ᕦ(x_xˇ)ᕤ^‾‾‾‾‾‾‾‾|ᕦ(x_x·)ᕤ^‾‾‾‾‾‾‾‾
+pressup|owed|ᕦ(-_- )ᕤ^‾‾‾‾‾‾‾‾|ᕦ(·_· )ᕤ^‾‾‾‾‾‾‾‾|ᕦ(-_- )ᕤ^‾‾‾‾‾‾‾‾|ᕦ(-_-·)ᕤ^‾‾‾‾‾‾‾‾
+pressup|idle|ᕦ(ò_óˇ)ᕤ^‾‾‾‾‾‾‾‾|ᕦ(-_-ˇ)ᕤ^‾‾‾‾‾‾‾‾|ᕦ(ò_óˇ)ᕤ^‾‾‾‾‾‾‾‾|ᕦ(ò_óˇ)ᕤ^‾‾‾‾‾‾‾‾
