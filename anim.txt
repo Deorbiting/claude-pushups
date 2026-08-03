@@ -1,0 +1,31 @@
+# Status-bar animations. Format: name|frame|frame|frame...
+# One frame per second, cycling. Switch with `pu anim <name>`, kill with `pu anim none`.
+#
+# HARD RULE: every frame of an animation must be the SAME number of characters.
+# The status line redraws constantly, so a width change shunts the whole line
+# sideways. test.sh enforces this — note a trailing `|` makes an empty frame
+# and will fail.
+
+# the original — arms flexing
+flex|ᕦ(ò_óˇ)ᕤ|ᕦ(ò_ó )ᕤ
+
+# same face, straining
+pump|ᕦ(ò_óˇ)ᕤ|ᕦ(ó_òˇ)ᕤ|ᕦ(ˇ_ˇˇ)ᕤ|ᕦ(ó_òˇ)ᕤ
+
+# jumping jack
+jack|\o/|)o(|/o\|)o(
+
+# arms down, arms up
+press|\_o_/|/‾o‾\
+
+# level meter
+pulse|▁▃▅▇|▃▅▇▅|▅▇▅▃|▇▅▃▁
+
+# braille spinner
+dots|⠋|⠙|⠹|⠸|⠼|⠴|⠦|⠧|⠇|⠏
+
+# knight rider
+bar|[=   ]|[ =  ]|[  = ]|[   =]|[  = ]|[ =  ]
+
+# heartbeat
+beat|♥♡|♥♥|♡♥|♡♡

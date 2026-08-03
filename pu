@@ -5,6 +5,7 @@
 #   pu 12         pay 12 off
 #   pu skip       write it off, logged as a skip so the history stays honest
 #   pu tier rat   fat | cuck | rat | roid
+#   pu anim jack  status-bar animation, or `none`
 # Resolve the symlink chain: this is usually installed as a symlink on PATH.
 self=$0; while [ -L "$self" ]; do self=$(readlink "$self"); done
 . "$(cd "$(dirname "$self")" && pwd)/lib.sh"
@@ -24,6 +25,25 @@ case "$1" in
         echo "  rat   gym rat             1000         60       150"
         echo "  roid  roid monkey          600         99       250" ;;
     esac
+    exit 0 ;;
+  anim)
+    current=$(pu_read "$PU_DIR/anim"); current=${current:-flex}
+    if [ -n "$2" ]; then
+      if [ "$2" = none ] || pu_anim_names | grep -qx "$2"; then
+        mkdir -p "$PU_DIR"; echo "$2" > "$PU_DIR/anim"
+        echo "animation: $2"
+      else
+        echo "no such animation: $2" >&2; exit 1
+      fi
+    else
+      echo "animation: $current"
+      pu_anim_names | while read -r a; do
+        printf '  %-8s ' "$a"
+        awk -F'|' -v n="$a" '$1==n { for (i=2; i<=NF; i++) printf "%s ", $i; exit }' "$PU_ANIM"
+        echo
+      done
+      echo "  none     (off)"
+    fi
     exit 0 ;;
   done|all)
     [ "$PU_DEBT" -eq 0 ] && { echo "nothing owed."; exit 0; }

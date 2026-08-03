@@ -104,6 +104,46 @@ pu_notify "test" 'he said "no" \ and left'
 eq "notify title" "$(sed -n '1p' "$PU_HOME/notify.args")" "test"
 eq "notify survives quotes" "$(sed -n '2p' "$PU_HOME/notify.args")" "he said no  and left"
 
+# --- anim.txt ----------------------------------------------------------------
+# Frames must be equal CHARACTER width or the status line jitters sideways.
+# awk's length() counts bytes on macOS, so these glyphs need `wc -m`.
+UTF=en_US.UTF-8; locale -a 2>/dev/null | grep -qix 'en_us.utf-8' || UTF=C.UTF-8
+cw() { printf '%s' "$1" | LC_ALL=$UTF wc -m | tr -d ' '; }
+
+bad=""
+while IFS= read -r line; do
+  case "$line" in ''|'#'*) continue ;; esac
+  case "$line" in *'|'*) : ;; *) continue ;; esac
+  name=${line%%|*}; rest=${line#*|}; w=""
+  while :; do
+    frame=${rest%%|*}
+    [ -n "$w" ] || w=$(cw "$frame")
+    [ "$(cw "$frame")" = "$w" ] || bad="$bad $name[$frame]=$(cw "$frame") want $w;"
+    case "$rest" in *'|'*) rest=${rest#*|} ;; *) break ;; esac
+  done
+done < "$PU_ANIM"
+[ -z "$bad" ] || { echo "FAIL animation frames differ in width:$bad"; exit 1; }
+echo "ok   every animation has equal-width frames"
+
+for a in $(pu_anim_names); do
+  echo "$a" > "$PU_DIR/anim"; pu_anim
+  [ -n "$PU_FRAME" ] || { echo "FAIL animation '$a' produced no frame"; exit 1; }
+done
+echo "ok   every animation resolves to a frame"
+
+echo none > "$PU_DIR/anim"; pu_anim
+eq "none turns the animation off" "$PU_FRAME" ""
+rm -f "$PU_DIR/anim"; pu_anim
+[ -n "$PU_FRAME" ] && echo "ok   defaults to flex when unset"
+echo bogus > "$PU_DIR/anim"; pu_anim
+eq "unknown animation is silent, not broken" "$PU_FRAME" ""
+rm -f "$PU_DIR/anim"
+
+# The clock has to actually move it.
+cyc() { awk -F'|' -v n=jack -v t="$1" '$1==n { f=NF-1; printf "%s", $(( t % f ) + 2) }' "$PU_ANIM"; }
+[ "$(cyc 0)" != "$(cyc 1)" ] && echo "ok   frames advance with the clock" \
+  || { echo "FAIL frames do not cycle"; exit 1; }
+
 # --- misc --------------------------------------------------------------------
 eq "sid cannot escape state dir" "$(pu_sid '../../etc/passwd')" "etcpasswd"
 echo "all passed"

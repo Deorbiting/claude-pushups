@@ -72,6 +72,32 @@ Drop your own `talk.txt` into `~/.claude/pushups/` and it overrides the shipped
 one. Hermes uses `$HERMES_HOME/pushups/talk.txt` instead (normally
 `~/.hermes/pushups/talk.txt`). `git pull` won't touch either file.
 
+## The little guy in the status bar
+
+```bash
+pu anim          # list them
+pu anim jack     # switch
+pu anim none     # off
+```
+
+```
+flex   ᕦ(ò_óˇ)ᕤ  ᕦ(ò_ó )ᕤ            pulse  ▁▃▅▇ ▃▅▇▅ ▅▇▅▃ ▇▅▃▁
+pump   ᕦ(ò_óˇ)ᕤ  ᕦ(ˇ_ˇˇ)ᕤ            dots   ⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏
+jack   \o/ )o( /o\ )o(               bar    [=   ] [ =  ] [  = ] [   =]
+press  \_o_/ /‾o‾\                   beat   ♥♡ ♥♥ ♡♥ ♡♡
+```
+
+One frame a second, cycling, while a turn is running. Add your own to
+`anim.txt` — `name|frame|frame|...`, one per line:
+
+```
+worm|~-  |-~- |  -~|-~-
+```
+
+Every frame of an animation must be the **same number of characters**, or the
+status line shunts sideways each tick. `test.sh` enforces it, and a trailing
+`|` counts as an empty frame and will fail.
+
 ## Hermes CLI
 
 This project also supports Hermes Agent without changing Hermes core files. It

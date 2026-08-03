@@ -22,6 +22,11 @@ PU_LEDGER="$PU_DIR/ledger"
 PU_TALK="$PU_DIR/talk.txt"
 [ -f "$PU_TALK" ] || PU_TALK="$PU_SELF/talk.txt"
 
+# Status-bar animations, same data-not-code idea: "name|frame|frame|...".
+# A file in the state dir overrides the shipped one.
+PU_ANIM="$PU_DIR/anim.txt"
+[ -f "$PU_ANIM" ] || PU_ANIM="$PU_SELF/anim.txt"
+
 # Not /tmp: Windows (Git Bash) has no writable /tmp of its own.
 PU_STATE="${TMPDIR:-/tmp}/cc-pushups"
 PU_STATE="${PU_STATE%/}"
@@ -117,6 +122,28 @@ pu_pick() {
     /^[[:space:]]*(#|$)/ { next }
     ($1==t || $1=="*") && $2==k { a[++n]=$3 }
     END { if (n) print a[(s % n) + 1] }' "$PU_TALK"
+}
+
+# Sets PU_FRAME to the current frame of the selected animation, or "" for none.
+# One frame per second: `date +%s` is the fastest clock available to us in
+# portable bash, and the status line only needs to look alive, not smooth.
+pu_anim() {
+  local name
+  PU_FRAME=""
+  name=$(pu_read "$PU_DIR/anim"); name=${name:-flex}
+  [ "$name" = none ] && return 0
+  [ -f "$PU_ANIM" ] || return 0
+  PU_FRAME=$(awk -F'|' -v n="$name" -v t="$(date +%s)" '
+    /^[[:space:]]*(#|$)/ { next }
+    $1 == n { f = NF - 1; if (f > 0) printf "%s", $(( t % f ) + 2); exit }
+  ' "$PU_ANIM" 2>/dev/null) || PU_FRAME=""
+  return 0
+}
+
+# pu_anim_names -> every animation defined in the file, one per line.
+pu_anim_names() {
+  [ -f "$PU_ANIM" ] || return 0
+  awk -F'|' '/^[[:space:]]*(#|$)/ { next } NF > 1 { print $1 }' "$PU_ANIM"
 }
 
 # pu_jab <debt> -> short jab for the status bar. Returns 1 if nothing owed.

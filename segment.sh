@@ -6,9 +6,9 @@ pu_tier; pu_debt
 out=""
 
 if pu_reps "$sid" && [ "$PU_REPS" -gt 0 ]; then
-  # Decoration now that pacing is token-based, not a metronome. 1s cadence.
-  if [ $(( $(date +%s) % 2 )) -eq 0 ]; then f='ᕦ(ò_óˇ)ᕤ'; else f='ᕦ(ò_ó )ᕤ'; fi
-  out=$(printf '\033[1;35m💪 %d\033[0m %s' "$PU_REPS" "$f")
+  pu_anim   # frames come from anim.txt; `pu anim <name>` switches, `none` disables
+  out=$(printf '\033[1;35m💪 %d\033[0m' "$PU_REPS")
+  [ -n "$PU_FRAME" ] && out="$out $PU_FRAME"
 fi
 
 if [ "$PU_DEBT" -gt 0 ]; then
