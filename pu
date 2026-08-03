@@ -38,11 +38,16 @@ case "$1" in
     else
       echo "animation: $current"
       pu_anim_names | while read -r a; do
-        printf '  %-8s ' "$a"
-        awk -F'|' -v n="$a" '$1==n { for (i=2; i<=NF; i++) printf "%s ", $i; exit }' "$PU_ANIM"
+        printf '  %-7s ' "$a"
+        awk -F'|' -v n="$a" '
+          $1==n && $2=="work" { for (i=3; i<=NF; i++) printf "%s ", $i; exit }
+        ' "$PU_ANIM"
+        awk -F'|' -v n="$a" '$1==n && $2=="work" && $3 ~ /\^/ { printf " (2 rows)" ; exit }' "$PU_ANIM"
         echo
       done
-      echo "  none     (off)"
+      echo "  none    (off)"
+      echo
+      echo "rows split on ^ · states: work / capped / owed"
     fi
     exit 0 ;;
   done|all)

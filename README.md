@@ -81,22 +81,47 @@ pu anim none     # off
 ```
 
 ```
-flex   ᕦ(ò_óˇ)ᕤ  ᕦ(ò_ó )ᕤ            pulse  ▁▃▅▇ ▃▅▇▅ ▅▇▅▃ ▇▅▃▁
-pump   ᕦ(ò_óˇ)ᕤ  ᕦ(ˇ_ˇˇ)ᕤ            dots   ⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏
-jack   \o/ )o( /o\ )o(               bar    [=   ] [ =  ] [  = ] [   =]
-press  \_o_/ /‾o‾\                   beat   ♥♡ ♥♥ ♡♥ ♡♡
+flex   ᕦ(ò_óˇ)ᕤ  ᕦ(ò_ó )ᕤ         dots   ⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏
+jack   \o/ )o( /o\ )o(            bar    [=   ] [ =  ] [  = ] [   =]
+pulse  ▁▃▅▇ ▃▅▇▅ ▅▇▅▃ ▇▅▃▁        beat   ♥♡ ♥♥ ♡♥ ♡♡
 ```
 
-One frame a second, cycling, while a turn is running. Add your own to
-`anim.txt` — `name|frame|frame|...`, one per line:
+Two of them use a second row:
 
 ```
-worm|~-  |-~- |  -~|-~-
+press   \o/   _o_   /o\           spin   ▛▀   ▀▜   ▄▟   ▙▄
+        ‾‾‾   ‾‾‾   ‾‾‾                  ▙▄   ▄▟   ▀▜   ▛▀
 ```
 
-Every frame of an animation must be the **same number of characters**, or the
-status line shunts sideways each tick. `test.sh` enforces it, and a trailing
-`|` counts as an empty frame and will fail.
+It reacts to what's happening. Each set defines up to three states, and a set
+that only defines `work` falls back to it:
+
+| state | when |
+|---|---|
+| `work` | a turn is running and reps are climbing |
+| `capped` | this turn hit the per-turn cap |
+| `owed` | turn over, debt outstanding |
+
+Add your own to `anim.txt` — `name|state|frame|frame|...`, splitting rows on `^`:
+
+```
+worm|work|~-  |-~- |  -~|-~-
+worm|owed|_-_
+tower|work|▄ ^▀ |▄▄^▀▀| ▄^ ▀
+```
+
+Two rules, both enforced by `test.sh`: every frame in a set needs the **same
+number of rows**, and corresponding rows need the **same number of characters**,
+or the status line shunts sideways on every tick. A trailing `|` makes an empty
+frame and will fail.
+
+The status line is event-driven, so `install.sh` sets `"refreshInterval": 1` in
+your settings. Without it the animation and the live counter freeze during a
+long tool call. If you installed before this existed, add it by hand:
+
+```json
+"statusLine": { "type": "command", "command": "...", "refreshInterval": 1 }
+```
 
 ## Hermes CLI
 

@@ -7,6 +7,9 @@
 input=$(cat)
 sid=$(printf '%s' "$input" | jq -r '.session_id // ""' 2>/dev/null)
 seg=$(bash "$PU_SELF/segment.sh" "$sid" 2>/dev/null)
+# segment.sh line 1 rides inline; further lines are extra status rows.
+seg1=$(printf '%s' "$seg" | sed -n '1p')
+segrest=$(printf '%s' "$seg" | sed -n '2,$p')
 
 inner=$(pu_read "$PU_DIR/wrapped")
 out=""
@@ -14,9 +17,10 @@ out=""
 
 if [ -n "$out" ]; then
   # Append to the LAST line only — wrapped statuslines are often multi-line.
-  printf '%s\n' "$out" | awk -v s="$seg" '
+  printf '%s\n' "$out" | awk -v s="$seg1" '
     NR > 1 { print prev } { prev = $0 }
     END { print prev (s == "" ? "" : "  " s) }'
-else
-  [ -n "$seg" ] && printf '%s\n' "$seg"
+elif [ -n "$seg1" ]; then
+  printf '%s\n' "$seg1"
 fi
+[ -n "$segrest" ] && printf '%s\n' "$segrest"

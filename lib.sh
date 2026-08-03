@@ -124,26 +124,36 @@ pu_pick() {
     END { if (n) print a[(s % n) + 1] }' "$PU_TALK"
 }
 
-# Sets PU_FRAME to the current frame of the selected animation, or "" for none.
-# One frame per second: `date +%s` is the fastest clock available to us in
-# portable bash, and the status line only needs to look alive, not smooth.
+# pu_anim [state] -> sets PU_FRAME to the current frame, "" if off/missing.
+# Rows inside a frame are separated by "^". One frame per second: `date +%s` is
+# the fastest clock portable bash has, and this only needs to look alive.
+#
+# NOTE the status line is event-driven and debounced at 300ms; without
+# `"refreshInterval": 1` in settings.json it only advances when something else
+# happens, so it freezes during a long tool call. install.sh sets it.
 pu_anim() {
-  local name
+  local state=${1:-work} name
   PU_FRAME=""
   name=$(pu_read "$PU_DIR/anim"); name=${name:-flex}
   [ "$name" = none ] && return 0
   [ -f "$PU_ANIM" ] || return 0
-  PU_FRAME=$(awk -F'|' -v n="$name" -v t="$(date +%s)" '
-    /^[[:space:]]*(#|$)/ { next }
-    $1 == n { f = NF - 1; if (f > 0) printf "%s", $(( t % f ) + 2); exit }
-  ' "$PU_ANIM" 2>/dev/null) || PU_FRAME=""
+  PU_FRAME=$(pu_anim_frame "$name" "$state")
+  # a set need only define `work`; other states fall back to it
+  [ -n "$PU_FRAME" ] || [ "$state" = work ] || PU_FRAME=$(pu_anim_frame "$name" work)
   return 0
 }
 
-# pu_anim_names -> every animation defined in the file, one per line.
+pu_anim_frame() {
+  awk -F'|' -v n="$1" -v s="$2" -v t="$(date +%s)" '
+    /^[[:space:]]*(#|$)/ { next }
+    $1 == n && $2 == s { f = NF - 2; if (f > 0) printf "%s", $(( t % f ) + 3); exit }
+  ' "$PU_ANIM" 2>/dev/null
+}
+
+# pu_anim_names -> every animation set defined in the file, one per line.
 pu_anim_names() {
   [ -f "$PU_ANIM" ] || return 0
-  awk -F'|' '/^[[:space:]]*(#|$)/ { next } NF > 1 { print $1 }' "$PU_ANIM"
+  awk -F'|' '/^[[:space:]]*(#|$)/ { next } NF > 2 && !seen[$1]++ { print $1 }' "$PU_ANIM"
 }
 
 # pu_jab <debt> -> short jab for the status bar. Returns 1 if nothing owed.

@@ -110,26 +110,51 @@ eq "notify survives quotes" "$(sed -n '2p' "$PU_HOME/notify.args")" "he said no 
 UTF=en_US.UTF-8; locale -a 2>/dev/null | grep -qix 'en_us.utf-8' || UTF=C.UTF-8
 cw() { printf '%s' "$1" | LC_ALL=$UTF wc -m | tr -d ' '; }
 
+rows() { printf '%s' "$1" | awk -F'^' '{print NF}'; }
+row_n() { printf '%s' "$1" | awk -F'^' -v i="$2" '{printf "%s", $i}'; }
+
 bad=""
 while IFS= read -r line; do
   case "$line" in ''|'#'*) continue ;; esac
-  case "$line" in *'|'*) : ;; *) continue ;; esac
-  name=${line%%|*}; rest=${line#*|}; w=""
+  case "$line" in *'|'*'|'*) : ;; *) continue ;; esac
+  set_name=${line%%|*}; rest=${line#*|}
+  state=${rest%%|*}; rest=${rest#*|}
+  nrows=""; widths=""
   while :; do
     frame=${rest%%|*}
-    [ -n "$w" ] || w=$(cw "$frame")
-    [ "$(cw "$frame")" = "$w" ] || bad="$bad $name[$frame]=$(cw "$frame") want $w;"
+    r=$(rows "$frame")
+    if [ -z "$nrows" ]; then
+      nrows=$r
+      i=1; while [ "$i" -le "$r" ]; do widths="$widths $(cw "$(row_n "$frame" "$i")")"; i=$((i+1)); done
+    else
+      [ "$r" = "$nrows" ] || bad="$bad $set_name/$state: frame has $r rows, expected $nrows;"
+      i=1; for want in $widths; do
+        got=$(cw "$(row_n "$frame" "$i")")
+        [ "$got" = "$want" ] || bad="$bad $set_name/$state row$i=$got want $want;"
+        i=$((i+1))
+      done
+    fi
     case "$rest" in *'|'*) rest=${rest#*|} ;; *) break ;; esac
   done
 done < "$PU_ANIM"
-[ -z "$bad" ] || { echo "FAIL animation frames differ in width:$bad"; exit 1; }
-echo "ok   every animation has equal-width frames"
+[ -z "$bad" ] || { echo "FAIL animation frames inconsistent:$bad"; exit 1; }
+echo "ok   frames agree on row count and per-row width"
 
 for a in $(pu_anim_names); do
-  echo "$a" > "$PU_DIR/anim"; pu_anim
-  [ -n "$PU_FRAME" ] || { echo "FAIL animation '$a' produced no frame"; exit 1; }
+  echo "$a" > "$PU_DIR/anim"
+  for st in work capped owed; do
+    pu_anim "$st"
+    [ -n "$PU_FRAME" ] || { echo "FAIL '$a' state '$st' produced no frame"; exit 1; }
+  done
 done
-echo "ok   every animation resolves to a frame"
+echo "ok   every set resolves in all 3 states"
+
+# A set defining only `work` must fall back for the other states.
+printf 'solo|work|AB|CD\n' > "$PU_DIR/anim.txt"
+PU_ANIM="$PU_DIR/anim.txt"; echo solo > "$PU_DIR/anim"
+pu_anim owed; [ -n "$PU_FRAME" ] && echo "ok   missing state falls back to work" \
+  || { echo "FAIL no fallback for missing state"; exit 1; }
+rm -f "$PU_DIR/anim.txt"; PU_ANIM="$PU_SELF/anim.txt"
 
 echo none > "$PU_DIR/anim"; pu_anim
 eq "none turns the animation off" "$PU_FRAME" ""
@@ -139,8 +164,14 @@ echo bogus > "$PU_DIR/anim"; pu_anim
 eq "unknown animation is silent, not broken" "$PU_FRAME" ""
 rm -f "$PU_DIR/anim"
 
+# Multi-row sets must actually carry a row separator through.
+echo spin > "$PU_DIR/anim"; pu_anim work
+case "$PU_FRAME" in *'^'*) echo "ok   multi-row frame keeps its row separator" ;;
+  *) echo "FAIL spin lost its row separator: [$PU_FRAME]"; exit 1 ;; esac
+rm -f "$PU_DIR/anim"
+
 # The clock has to actually move it.
-cyc() { awk -F'|' -v n=jack -v t="$1" '$1==n { f=NF-1; printf "%s", $(( t % f ) + 2) }' "$PU_ANIM"; }
+cyc() { awk -F'|' -v n=jack -v t="$1" '$1==n && $2=="work" { f=NF-2; printf "%s", $(( t % f ) + 3) }' "$PU_ANIM"; }
 [ "$(cyc 0)" != "$(cyc 1)" ] && echo "ok   frames advance with the clock" \
   || { echo "FAIL frames do not cycle"; exit 1; }
 

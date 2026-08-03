@@ -38,7 +38,9 @@ jq --arg d "$PU_SELF" '
   | ensure("UserPromptSubmit"; "start.sh")
   | ensure("SubagentStop";     "agent.sh")
   | ensure("Stop";             "stop.sh")
-  | .statusLine = { type: "command", command: ("bash " + $d + "/statusline.sh") }
+  # refreshInterval is required: the status line is event-driven, so without a
+  # timer the animation and the live counter freeze during a long tool call.
+  | .statusLine = { type: "command", command: ("bash " + $d + "/statusline.sh"), refreshInterval: 1 }
 ' "$SETTINGS.pushups-backup" > "$SETTINGS"
 
 [ -f "$PU_DIR/tier" ] || echo cuck > "$PU_DIR/tier"
