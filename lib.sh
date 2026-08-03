@@ -54,6 +54,29 @@ pu_tier() {
   # You can never owe more than a day's worth. Past that a number stops being a
   # target and becomes wallpaper — 340 owed motivates nobody.
   PU_MAX=$PU_DAILY
+
+  # Tone is a separate axis from tier: tier sets the pace, tone sets the mouth.
+  # A talk.txt in the state dir still wins over both.
+  PU_TONE=$(pu_read "$PU_DIR/tone"); PU_TONE=${PU_TONE:-normal}
+  # Resolve every time, not once at source: a talk.txt dropped in after lib.sh
+  # was sourced must still win.
+  if [ -f "$PU_DIR/talk.txt" ]; then
+    PU_TALK="$PU_DIR/talk.txt"
+  else
+    case "$PU_TONE" in
+      toxic) PU_TALK="$PU_SELF/talk-toxic.txt" ;;
+      *)     PU_TALK="$PU_SELF/talk.txt" ;;
+    esac
+    [ -f "$PU_TALK" ] || PU_TALK="$PU_SELF/talk.txt"
+  fi
+}
+
+# How many to demand right now. The whole debt is daunting and gets ignored;
+# a bite-sized number is something you might actually drop and do.
+pu_challenge() {
+  PU_CHALLENGE=$1
+  [ "$PU_CHALLENGE" -gt 20 ] && PU_CHALLENGE=20
+  return 0
 }
 
 # pu_turn_tokens <transcript> <line-offset> -> output tokens generated this turn.

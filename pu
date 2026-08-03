@@ -5,7 +5,8 @@
 #   pu 12         pay 12 off
 #   pu skip       write it off, logged as a skip so the history stays honest
 #   pu tier rat   fat | cuck | rat | roid
-#   pu anim jack  status-bar animation, or `none`
+#   pu anim gains status-bar animation, or `none`
+#   pu tone toxic normal | toxic
 # Resolve the symlink chain: this is usually installed as a symlink on PATH.
 self=$0; while [ -L "$self" ]; do self=$(readlink "$self"); done
 . "$(cd "$(dirname "$self")" && pwd)/lib.sh"
@@ -24,6 +25,20 @@ case "$1" in
         echo "  cuck  claude cuck         2000         35        75"
         echo "  rat   gym rat             1000         60       150"
         echo "  roid  roid monkey          600         99       250" ;;
+    esac
+    exit 0 ;;
+  tone)
+    case "$2" in
+      normal|toxic)
+        mkdir -p "$PU_DIR"; echo "$2" > "$PU_DIR/tone"; pu_tier
+        echo "tone: $PU_TONE"
+        echo "  e.g. $(pu_jab "$( [ "$PU_DEBT" -gt 0 ] && echo "$PU_DEBT" || echo 40 )")" ;;
+      *)
+        echo "tone: $PU_TONE"
+        echo "  normal  the shipped abuse"
+        echo "  toxic   considerably worse. opt in."
+        echo
+        echo "a talk.txt in $PU_DIR overrides both." ;;
     esac
     exit 0 ;;
   anim)

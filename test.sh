@@ -129,6 +129,35 @@ pu_notify "test" 'he said "no" \ and left'
 eq "notify title" "$(sed -n '1p' "$PU_HOME/notify.args")" "test"
 eq "notify survives quotes" "$(sed -n '2p' "$PU_HOME/notify.args")" "he said no  and left"
 
+# --- tone ---------------------------------------------------------------------
+# Toxic mode must be complete on its own, or a bracket renders blank in the wild.
+echo toxic > "$PU_DIR/tone"; tier cuck
+eq "toxic mode selects its own file" "$(basename "$PU_TALK")" "talk-toxic.txt"
+for t in fat cuck rat roid; do
+  tier "$t"
+  for k in jab-low jab-mid jab-high jab-max tally-zero tally-low tally-mid tally-high; do
+    [ -n "$(pu_pick "$k" 0)" ] || { echo "FAIL toxic $t/$k is empty"; exit 1; }
+  done
+done
+echo "ok   toxic covers all 4 tiers x 8 brackets"
+long=$(awk -F'|' '/^[[:space:]]*(#|$)/{next} $2 ~ /^jab-/ && length($3) > 28 {print $1"/"$3}' "$PU_SELF/talk-toxic.txt")
+[ -z "$long" ] || { echo "FAIL toxic jab too long:"; echo "$long"; exit 1; }
+echo "ok   every toxic jab fits the status bar"
+tier cuck; norm=$(echo normal > "$PU_DIR/tone"; pu_tier; pu_jab 40)
+tox=$(echo toxic > "$PU_DIR/tone"; pu_tier; pu_jab 40)
+[ "$norm" != "$tox" ] && echo "ok   toxic actually differs from normal" \
+  || { echo "FAIL toxic and normal gave the same jab"; exit 1; }
+# A user talk.txt still wins over the tone.
+printf 'cuck|jab-mid|mine\n' > "$PU_DIR/talk.txt"; echo toxic > "$PU_DIR/tone"; pu_tier
+eq "user talk.txt beats the tone" "$(basename "$PU_TALK")" "talk.txt"
+rm -f "$PU_DIR/talk.txt" "$PU_DIR/tone"; tier cuck
+
+# --- challenge ----------------------------------------------------------------
+# The whole debt is daunting and gets ignored; ask for something doable.
+pu_challenge 8;   eq "small debt asks for all of it" "$PU_CHALLENGE" 8
+pu_challenge 75;  eq "big debt is chunked"           "$PU_CHALLENGE" 20
+pu_challenge 20;  eq "at the boundary"               "$PU_CHALLENGE" 20
+
 # --- anim.txt ----------------------------------------------------------------
 # Frames must be equal CHARACTER width or the status line jitters sideways.
 # awk's length() counts bytes on macOS, so these glyphs need `wc -m`.

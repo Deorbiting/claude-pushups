@@ -66,6 +66,30 @@ pu tier roid
 
 Each tier talks to you differently. Find out.
 
+## Toxic mode
+
+```bash
+pu tone toxic     # considerably worse
+pu tone normal    # back
+```
+
+Off by default. Nobody but you ever sees it.
+
+## When it interrupts you
+
+It doesn't notify every turn — that gets muted within an hour, which defeats the
+whole thing. A notification fires only when you actually earned reps, and at
+most **once every 10 minutes**, unless reps lapsed, which is worth knowing
+straight away. Set `PU_NOTIFY_COOLDOWN` (seconds) to change it.
+
+The message asks for a number you might actually do rather than reciting the
+total, since 75 gets ignored and 20 doesn't:
+
+```
+35 reps. I did your entire fucking job. get on the floor.
+· drop and give me 20, then: pu done
+```
+
 ## Say something else
 
 It's all in `talk.txt`, one line each:

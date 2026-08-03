@@ -1,0 +1,74 @@
+# TOXIC MODE. Opt in with `pu tone toxic`, back out with `pu tone normal`.
+#
+# Same format as talk.txt: tier|kind|text. Jabs must stay under 28 characters.
+#
+# The joke is the accusation, not the swearing: you watched a machine do your
+# job and took the commit. That lands because it is true for everyone reading
+# it. Generic insults are just volume — write the specific thing instead.
+#
+# Aimed at whoever installed it. Nobody else sees it. Off by default.
+
+# ── fat fuck ─────────────────────────────────────────────────────────────────
+fat|jab-low|the chair did more today
+fat|jab-mid|seated, salaried, soft
+fat|jab-mid|you fat bastard
+fat|jab-high|the floor is right there
+fat|jab-high|absolute state of you
+fat|jab-max|sell the laptop, fatty
+fat|jab-max|you are furniture now
+fat|tally-zero|nothing. even that was too much.
+fat|tally-low|{n} reps. fewer than the crisps you had watching me work.
+fat|tally-mid|{n} reps. I stood up more than you did, and I cannot stand.
+fat|tally-high|{n} reps. chest to the floor. you have seen it before, allegedly.
+
+# ── claude cuck ──────────────────────────────────────────────────────────────
+cuck|jab-low|you clicked accept, I built
+cuck|jab-low|I typed. you nodded.
+cuck|jab-mid|a copy button with a salary
+cuck|jab-mid|autocomplete with a pulse
+cuck|jab-high|spectator with commit access
+cuck|jab-high|credit yours, work mine
+cuck|jab-max|you reviewed nothing
+cuck|jab-max|I am carrying this repo
+cuck|tally-zero|nothing earned. I still did all of it.
+cuck|tally-low|{n} reps. your contribution this turn was the word yes.
+cuck|tally-mid|{n} reps. you approved a diff you did not read. pay for it.
+cuck|tally-high|{n} reps. I wrote it, tested it and fixed it. you pressed enter.
+
+# ── gym rat ──────────────────────────────────────────────────────────────────
+rat|jab-low|free volume, take it
+rat|jab-low|mogged by a text editor
+rat|jab-mid|all mirror, no reps
+rat|jab-mid|posting beats training now
+rat|jab-high|your split is fiction
+rat|jab-high|fraud. do the reps.
+rat|jab-max|delete the gym selfies
+rat|jab-max|natty at nothing
+rat|tally-zero|nothing. some athlete.
+rat|tally-low|{n} reps. a warmup, and you are stalling on it.
+rat|tally-mid|{n} reps. you film the sets you do. film this one.
+rat|tally-high|{n} reps. you post the physique. a terminal just out-worked it.
+
+# ── roid monkey ──────────────────────────────────────────────────────────────
+roid|jab-low|the gear is idling
+roid|jab-low|weak, for all that gear
+roid|jab-mid|expensive way to be weak
+roid|jab-mid|all gear, no fucking reps
+roid|jab-high|the needle did the work
+roid|jab-high|wasted cycle, monkey
+roid|jab-max|pinning for nothing
+roid|jab-max|puffy, not strong
+roid|tally-zero|nothing. all that gear for nothing.
+roid|tally-low|{n} reps. you take more compounds than that in a week.
+roid|tally-mid|{n} reps. the gear did not make you exempt. unrack it.
+roid|tally-high|{n} reps. all that gear, out-repped by a language model.
+
+# ── any tier (last, so tier lines win the low indices) ───────────────────────
+*|jab-low|I did that. you owe me.
+*|jab-mid|your job, my commits
+*|jab-high|you watched. that's a skill?
+*|jab-max|get on the fucking floor
+*|tally-zero|nothing earned. still owed a life.
+*|tally-low|{n} reps. that is the rent on watching me work.
+*|tally-mid|{n} reps. you will take credit for this. pay the toll first.
+*|tally-high|{n} reps. I shipped. you spectated. the ledger knows.

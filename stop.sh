@@ -20,20 +20,41 @@ if [ "$PU_REPS" -gt 0 ]; then
 fi
 pu_settle   # anything above a day's worth rots, and is logged as such
 
-msg=$(pu_talk "$PU_REPS")
-[ "${PU_LAPSED:-0}" -gt 0 ] && msg="$msg — $PU_LAPSED lapsed, you let them rot"
-[ "$PU_DEBT" -ne "$PU_REPS" ] && msg="$msg ($PU_DEBT owed total)"
-if [ "$maxed" = 1 ]; then
-  msg="$msg — daily cap of $PU_DAILY hit, you are off the hook until tomorrow."
+# ── what to say ──────────────────────────────────────────────────────────────
+if [ "$PU_REPS" -gt 0 ]; then
+  msg=$(pu_talk "$PU_REPS")
 else
-  # Three capped turns in a row means the tier is too easy for you.
-  capped3=$(grep 'earn	' "$PU_LEDGER" 2>/dev/null | tail -n 3 | cut -f2 | sort -u)
-  if [ "$capped3" = "1" ] && [ "$(grep -c 'earn	' "$PU_LEDGER" 2>/dev/null)" -ge 3 ] \
-     && [ -n "$PU_NEXT" ]; then
-    msg="$msg — third cap in a row. move up to $PU_NEXT or admit it."
-  fi
+  # Earned nothing this turn. Saying "nothing owed" while owing 75 is nonsense,
+  # so talk about the standing debt instead.
+  msg="$PU_DEBT still owed"
+fi
+[ "${PU_LAPSED:-0}" -gt 0 ] && msg="$msg — $PU_LAPSED lapsed, you let them rot"
+
+# The daily cap line is worth saying once, not on every turn after it.
+today=$(date +%F)
+if [ "$maxed" = 1 ] && [ "$(pu_read "$PU_DIR/capped-on")" != "$today" ]; then
+  echo "$today" > "$PU_DIR/capped-on"
+  msg="$msg — daily cap of $PU_DAILY hit, you are off the hook until tomorrow"
 fi
 
-pu_notify "pushups: $PU_NAME" "$msg"
-echo "$msg"   # Stop-hook stdout only shows in transcript mode; the notify above is the real channel
+# A total is a fact; a challenge is something you might actually do.
+if [ "$PU_DEBT" -gt 0 ]; then
+  pu_challenge "$PU_DEBT"
+  msg="$msg · drop and give me $PU_CHALLENGE, then: pu done"
+fi
+
+echo "$msg"   # Stop-hook stdout only shows in transcript mode
+
+# ── whether to interrupt them ────────────────────────────────────────────────
+# A notification every turn is spam and gets muted, which kills the whole point.
+# Only interrupt when something actually changed, and at most once every 10min —
+# unless reps lapsed, which is worth knowing immediately.
+now=$(date +%s)
+last=$(pu_read "$PU_DIR/notified-at"); last=${last:-0}
+quiet=${PU_NOTIFY_COOLDOWN:-600}
+if [ "$PU_REPS" -gt 0 ] &&
+   { [ "${PU_LAPSED:-0}" -gt 0 ] || [ $(( now - last )) -ge "$quiet" ]; }; then
+  mkdir -p "$PU_DIR"; echo "$now" > "$PU_DIR/notified-at"
+  pu_notify "pushups: $PU_NAME" "$msg"
+fi
 exit 0
