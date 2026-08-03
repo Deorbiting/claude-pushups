@@ -6,58 +6,68 @@
 #   work    a turn is running and reps are climbing
 #   capped  this turn hit the per-turn cap
 #   owed    turn over, debt outstanding
+#   idle    nothing owed, nothing running
 # A set that omits a state falls back to its `work` frames.
 #
 # ROWS — split a frame with `^` to use more than one status-bar row.
-# Claude Code renders each printed line as its own row, so this works, but
-# every extra row costs vertical space in the terminal. Keep it to 2.
+# Claude Code renders each printed line as its own row.
+#
+# PACE — one frame per second. `refreshInterval` has a minimum of 1s, so that
+# is the ceiling. Give a set 4+ visibly different frames or it reads as static.
 #
 # HARD RULES, both enforced by test.sh:
 #   * every frame in a set must have the SAME number of rows
-#   * corresponding rows must be the SAME number of characters, or the status
-#     line shunts sideways on every tick
+#   * corresponding rows must be the SAME number of characters
 # A trailing `|` makes an empty frame and will fail.
 
 # ── single row ───────────────────────────────────────────────────────────────
 
-# the original — arms flexing
-flex|work|ᕦ(ò_óˇ)ᕤ|ᕦ(ò_ó )ᕤ
-flex|capped|ᕦ(ˇ_ˇˇ)ᕤ
-flex|owed|ᕦ(ò_ó )ᕤ
+# the original — eyes shifting, then squeezing out a rep
+flex|work|ᕦ(ò_óˇ)ᕤ|ᕦ(ó_òˇ)ᕤ|ᕦ(ˇ_ˇˇ)ᕤ|ᕦ(ó_òˇ)ᕤ
+flex|capped|ᕦ(ˇ_ˇˇ)ᕤ|ᕦ(x_xˇ)ᕤ
+flex|owed|ᕦ(ò_ó )ᕤ|ᕦ(ò_ó·)ᕤ|ᕦ(ò_ó )ᕤ|ᕦ(·_· )ᕤ
+flex|idle|ᕦ(ò_óˇ)ᕤ|ᕦ(-_-ˇ)ᕤ|ᕦ(ò_óˇ)ᕤ|ᕦ(ò_óˇ)ᕤ
 
 # jumping jack
 jack|work|\o/|)o(|/o\|)o(
-jack|capped|/o\
-jack|owed|)o(
+jack|capped|/o\|\o/
+jack|owed|)o(|.o.|)o(|-o-
+jack|idle|)o(|)o(|/o\|)o(
 
 # level meter
 pulse|work|▁▃▅▇|▃▅▇▅|▅▇▅▃|▇▅▃▁
-pulse|capped|▇▇▇▇
-pulse|owed|▁▁▁▁
+pulse|capped|▇▇▇▇|▅▅▅▅
+pulse|owed|▁▁▁▁|▁▃▁▁|▁▁▃▁|▁▁▁▃
+pulse|idle|▁▁▁▁|▁▁▃▁|▁▁▁▁|▃▁▁▁
 
 # braille spinner
 dots|work|⠋|⠙|⠹|⠸|⠼|⠴|⠦|⠧|⠇|⠏
-dots|capped|⣿
-dots|owed|⠿
+dots|capped|⣿|⣷
+dots|owed|⠿|⠶|⠛|⠶
+dots|idle|⠁|⠈|⠐|⠠|⠄|⠂
 
 # knight rider
 bar|work|[=   ]|[ =  ]|[  = ]|[   =]|[  = ]|[ =  ]
-bar|capped|[====]
-bar|owed|[    ]
+bar|capped|[====]|[ == ]
+bar|owed|[    ]|[.   ]|[..  ]|[.   ]
+bar|idle|[.   ]|[ .  ]|[  . ]|[   .]|[  . ]|[ .  ]
 
 # heartbeat
 beat|work|♥♡|♥♥|♡♥|♡♡
-beat|capped|♥♥
-beat|owed|♡♡
+beat|capped|♥♥|♡♡
+beat|owed|♡♡|♡♥|♡♡|♥♡
+beat|idle|♡♡|♡♡|♥♡|♡♡
 
 # ── two rows ─────────────────────────────────────────────────────────────────
 
 # someone actually doing press ups, side on, floor on the bottom row
 press|work|\o/^‾‾‾|_o_^‾‾‾|/o\^‾‾‾|_o_^‾‾‾
-press|capped|/o\^‾‾‾
-press|owed|.o.^‾‾‾
+press|capped|/o\^‾‾‾|\o/^‾‾‾
+press|owed|.o.^‾‾‾|_o_^‾‾‾|-o-^‾‾‾|_o_^‾‾‾
+press|idle|_o_^‾‾‾|_o_^‾‾‾|-o-^‾‾‾|_o_^‾‾‾
 
 # a block turning over
 spin|work|▛▀^▙▄|▀▜^▄▟|▄▟^▀▜|▙▄^▛▀
-spin|capped|██^██
-spin|owed|▗▖^▝▘
+spin|capped|██^██|▟▙^▜▛
+spin|owed|▗▖^▝▘|▖▗^▘▝|▝▘^▗▖|▘▝^▖▗
+spin|idle|▘·^··|·▝^··|··^·▗|··^▖·

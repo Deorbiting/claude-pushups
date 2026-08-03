@@ -142,12 +142,12 @@ echo "ok   frames agree on row count and per-row width"
 
 for a in $(pu_anim_names); do
   echo "$a" > "$PU_DIR/anim"
-  for st in work capped owed; do
+  for st in work capped owed idle; do
     pu_anim "$st"
     [ -n "$PU_FRAME" ] || { echo "FAIL '$a' state '$st' produced no frame"; exit 1; }
   done
 done
-echo "ok   every set resolves in all 3 states"
+echo "ok   every set resolves in all 4 states"
 
 # A set defining only `work` must fall back for the other states.
 printf 'solo|work|AB|CD\n' > "$PU_DIR/anim.txt"

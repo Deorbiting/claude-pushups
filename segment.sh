@@ -8,18 +8,20 @@ pu_tier; pu_debt
 out=""
 extra=""
 
+# The animation follows the state, and always runs so the bar never looks dead.
 if pu_reps "$sid" && [ "$PU_REPS" -gt 0 ]; then
-  # The animation follows the state: climbing, capped out, or just owing.
   [ "${PU_CAPPED:-0}" = 1 ] && state=capped || state=work
   pu_anim "$state"
   out=$(printf '\033[1;35m💪 %d\033[0m' "$PU_REPS")
 elif [ "$PU_DEBT" -gt 0 ]; then
   pu_anim owed
+else
+  pu_anim idle
 fi
 
 # Split the frame into rows on "^": first row rides inline, rest go below.
 if [ -n "$PU_FRAME" ]; then
-  first=${PU_FRAME%%^*}
+  first=$(printf '\033[1;35m%s\033[0m' "${PU_FRAME%%^*}")
   [ -n "$out" ] && out="$out $first" || out="$first"
   rest=$PU_FRAME
   while case "$rest" in *'^'*) : ;; *) false ;; esac; do
