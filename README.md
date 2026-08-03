@@ -5,7 +5,9 @@ Claude Code does your job. You do push ups. That's the deal.
 It counts the tokens Claude just burned doing your work, turns them into reps you
 owe, and puts the number in your status line where you can't ignore it.
 
-![The status line counting reps up while Claude Code works, then banking them to 48 owed](assets/demo.gif)
+![Claude Code building a feature while the push up counter climbs, then banking the debt to 73 owed](assets/promo.gif)
+
+<sub>[Full clip with sound](assets/promo.mp4) · [vertical cut](assets/promo-tall.gif)</sub>
 
 Nothing is blocked, nothing is gated, your prompts always go through. It just
 watches and adds up.
