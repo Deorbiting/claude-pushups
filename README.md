@@ -67,7 +67,44 @@ fat|tally-low|{n} reps. that is one advert break, fatty.
 - `tally-zero` / `tally-low` / `tally-mid` / `tally-high` — turn-end notification, at 0, ≤10, ≤30, 30+ reps. `{n}` is the number.
 
 Drop your own `talk.txt` into `~/.claude/pushups/` and it overrides the shipped
-one. `git pull` won't touch it.
+one. Hermes uses `$HERMES_HOME/pushups/talk.txt` instead (normally
+`~/.hermes/pushups/talk.txt`). `git pull` won't touch either file.
+
+## Hermes CLI
+
+This project also supports Hermes Agent without changing Hermes core files. It
+uses profile-local plugin hooks to count output tokens across every API call in
+a turn and adds the existing +5 rep subagent bonus. In Hermes' modern TUI it
+publishes debt through the existing internal notification event spine, which
+puts `💪 N owed` in the real status bar without modifying Hermes core files.
+Classic/non-TUI sessions fall back to appending the tally to the final response.
+Billing/credits warnings always take priority over push-up debt.
+
+Install in the default/current profile only:
+
+```bash
+./install-hermes.sh
+```
+
+For an explicitly named profile:
+
+```bash
+./install-hermes.sh profile-name
+```
+
+Restart Hermes after installation, then use:
+
+```text
+/pu
+/pu done
+/pu 20
+/pu tier rat
+```
+
+From a regular shell, `hpu` provides the same ledger commands. Hermes state is
+kept under `$HERMES_HOME/pushups` (normally `~/.hermes/pushups`), so profiles do
+not share debt. `./uninstall-hermes.sh` removes the plugin link but preserves
+the ledger.
 
 ## Bits and pieces
 
@@ -82,7 +119,7 @@ read a permission prompt. Subagents are +5 each. Ledger lives at
 | Windows, Git Bash or WSL | works, no desktop notification |
 | Windows, no bash | no |
 
-`bash test.sh` — 34 asserts, no framework.
+`bash test.sh` — 35 asserts, no framework.
 
 No streaks, no leaderboard, and nothing checks that you actually did them.
 
