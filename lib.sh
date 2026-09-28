@@ -79,13 +79,19 @@ pu_challenge() {
   return 0
 }
 
-# pu_turn_tokens <transcript> <line-offset> -> output tokens generated this turn.
+# pu_turn_tokens <transcript> <byte-offset> [line-offset] -> output tokens generated this turn.
 # Real transcripts log each assistant message ~3x, so dedupe by message id or
-# you bill triple. Only the lines added since the turn started are read.
+# you bill triple. Only what was appended since the turn started is read: tail -c seeks straight
+# to the byte, where tail -n +N had to scan the file from the top to count lines.
+# Starting one byte early and dropping the first line discards the old trailing newline, or a
+# line that was half-written when the offset was taken. A line offset (state written by an older
+# start.sh, for a turn already in flight) still works the slow way.
 pu_turn_tokens() {
   [ -f "$1" ] || { echo 0; return 0; }
   command -v jq >/dev/null 2>&1 || { echo 0; return 0; }
-  tail -n "+$(( ${2:-0} + 1 ))" "$1" 2>/dev/null | jq -s '
+  { if [ -n "$2" ] && [ "$2" -gt 0 ]; then tail -c "+$2" "$1" | sed 1d
+    elif [ -n "$3" ]; then tail -n "+$(( $3 + 1 ))" "$1"
+    else cat "$1"; fi; } 2>/dev/null | jq -s '
     [ .[] | select(.type == "assistant" and .message.id != null) ]
     | unique_by(.message.id)
     | map(.message.usage.output_tokens // 0)
@@ -97,15 +103,15 @@ pu_turn_tokens() {
 # The statusline calls this ~3x/second, so the token count is cached against
 # transcript size — a stat, not a reparse, when nothing has been appended.
 pu_reps() {
-  local d="$PU_STATE/$1" tx line agents size cache
+  local d="$PU_STATE/$1" tx off line agents size cache
   [ -f "$d.start" ] || return 1
-  tx=$(pu_read "$d.tx"); line=$(pu_read "$d.line")
+  tx=$(pu_read "$d.tx"); off=$(pu_read "$d.off"); line=$(pu_read "$d.line")
   size=0; [ -f "$tx" ] && size=$(wc -c < "$tx" 2>/dev/null | tr -d ' ')
   cache=$(pu_read "$d.cache")
   if [ -n "$cache" ] && [ "${cache%% *}" = "$size" ]; then
     PU_TOKENS=${cache##* }
   else
-    PU_TOKENS=$(pu_turn_tokens "$tx" "${line:-0}")
+    PU_TOKENS=$(pu_turn_tokens "$tx" "$off" "$line")
     printf '%s %s' "$size" "$PU_TOKENS" > "$d.cache" 2>/dev/null
   fi
   agents=$(wc -l < "$d.agents" 2>/dev/null | tr -d ' ')
